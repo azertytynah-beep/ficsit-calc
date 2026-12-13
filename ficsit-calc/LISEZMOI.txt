@@ -1,0 +1,17 @@
+FICSIT//CALC — version application (PWA)
+=========================================
+
+Ce dossier contient le site prêt à être hébergé pour l'installer sur un téléphone
+comme une application (icône sur l'écran d'accueil, plein écran, fonctionne hors ligne).
+
+Contenu :
+  index.html              le site (le même que satisfactory-calculateur_25.html)
+  manifest.webmanifest    nom, icône et couleurs de l'application
+  sw.js                   garde l'appli en mémoire pour qu'elle marche sans réseau
+                    icônes (écran d'accueil iPhone et Android)
+
+Il faut mettre TOUT le dossier en ligne (pas seulement index.html), sur une adresse https.
+
+Mise à jour plus tard : remplacer index.html en ligne, et changer la ligne
+  const CACHE = "ficsit-calc-v25";
+dans sw.js (ex. v26). L'appli se met à jour au lancement suivant.
