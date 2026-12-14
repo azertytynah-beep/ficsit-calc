@@ -620,35 +620,138 @@ kbd{
     var(--panel);
   max-height:min(72vh, 720px);
 }
-.tree-canvas{ transform-origin:0 0; display:inline-block; padding:36px; }
+/* v27 : cases en HTML positionné, un seul calque SVG de liaisons, zoom par transform */
+.tree-canvas{ position:relative; }
+.tree-stage{ position:absolute; left:0; top:0; transform-origin:0 0; }
+.tree-stage.zooming{ will-change:transform; }
+.tree-links{ position:absolute; left:0; top:0; overflow:visible; pointer-events:none; }
+.tl-edges{ fill:none; stroke:#2C3747; stroke-width:1.6; }
+.tl-edges.hi{ stroke:var(--accent); stroke-width:2.6; }
+.tl-reuse{ fill:none; stroke:#5FD497; stroke-width:1.4; opacity:.45; }
+.tl-reuse.strong{ stroke-width:2.4; opacity:.95; }
 .tree-node{
-  width:100%; height:100%; box-sizing:border-box; background:var(--panel-2); border:1.5px solid;
-  border-radius:9px; padding:8px 10px; overflow:hidden; display:flex; flex-direction:column;
-  justify-content:center; gap:3px; box-shadow:0 3px 10px rgba(0,0,0,.3); position:relative;
+  position:absolute; width:172px; height:92px; box-sizing:border-box;
+  background:#151B25; border:1.5px solid var(--c); border-radius:10px;
+  padding:7px 10px; display:flex; flex-direction:column; justify-content:center; gap:2px;
+  cursor:pointer; contain:layout paint style; transition:opacity .15s ease;
 }
-.tree-node.leaf{ background:var(--panel); border-style:dashed; }
+.tree-node.leaf{ background:#10151D; border-style:dashed; }
 .tree-node .tn-done{
-  position:absolute; top:5px; right:5px; width:13px; height:13px; margin:0; cursor:pointer;
+  position:absolute; top:6px; right:6px; width:15px; height:15px; margin:0; cursor:pointer;
   accent-color:var(--success); z-index:2;
 }
 .tree-node.done{ opacity:.45; }
 .tree-node.done .tn-name{ text-decoration:line-through; }
-.tree-node .tn-top{ display:flex; align-items:center; gap:6px; min-width:0; padding-right:16px; }
-.tree-node .tn-dot{ width:7px; height:7px; border-radius:2px; flex:none; }
+.tree-node .tn-top{ display:flex; align-items:center; gap:6px; min-width:0; padding-right:18px; }
+.tree-node .tn-ic{ display:inline-flex; flex:none; margin:0; }
 .tree-node .tn-name{
-  font-family:var(--f-body); font-size:11.5px; font-weight:600; color:var(--text);
+  font-family:var(--f-body); font-size:12px; font-weight:600; color:var(--text);
   overflow:hidden; text-overflow:ellipsis; white-space:nowrap; min-width:0;
 }
-.tree-node .tn-rate{ font-family:var(--f-mono); font-size:13.5px; color:var(--accent); font-weight:600; }
-.tree-node .tn-sub{
-  font-family:var(--f-body); font-size:10.5px; color:var(--text-dim);
-  overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
-}
+.tree-node .tn-alt{ color:var(--cyan); font-weight:500; }
+.tree-node .tn-rec{ color:#5FD497; font-size:12px; flex:none; }
+.tree-node .tn-rate{ font-family:var(--f-mono); font-size:14px; color:var(--accent); font-weight:600; }
 .tree-node.leaf .tn-rate{ color:var(--text-dim); }
-.tree-node .tn-byp{
-  font-family:var(--f-mono); font-size:9.5px; color:var(--success);
-  overflow:hidden; text-overflow:ellipsis; white-space:nowrap; margin-top:1px;
+.tree-node .tn-sub{
+  font-family:var(--f-body); font-size:11px; color:var(--text-dim);
+  overflow:hidden; text-overflow:ellipsis; white-space:nowrap; padding-right:44px;
 }
+.tree-node .tn-byp{
+  font-family:var(--f-body); font-size:10.5px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; padding-right:44px;
+}
+.tree-node .bp-used{ color:#5FD497; font-weight:600; }
+.tree-node .bp-extra{ color:var(--text-faint); }
+.tree-node .tn-fold{
+  position:absolute; right:6px; bottom:6px; min-width:28px; height:22px; padding:0 7px;
+  border-radius:999px; border:1px solid var(--border); background:#1E2633; color:var(--text-dim);
+  font:600 11px/1 var(--f-mono); cursor:pointer;
+}
+.tree-node .tn-fold.closed{ color:#171008; background:var(--accent); border-color:var(--accent); }
+.tree-canvas.has-focus .tree-node{ opacity:.35; }
+.tree-canvas.has-focus .tree-node.focus,
+.tree-canvas.has-focus .tree-node.on-path,
+.tree-canvas.has-focus .tree-node.partner{ opacity:1; }
+.tree-node.focus{ border-width:2.5px; box-shadow:0 0 0 3px rgba(240,166,49,.28); }
+.tree-node.partner{ border-color:#5FD497; border-style:solid; box-shadow:0 0 0 3px rgba(95,212,151,.25); }
+
+.tree-title-row{ display:flex; align-items:baseline; gap:10px; flex-wrap:wrap; }
+.tree-count{ font-family:var(--f-mono); font-size:11.5px; color:var(--text-faint); }
+.tree-controls{ display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
+.tree-actions{ display:flex; gap:6px; flex-wrap:wrap; }
+.tree-actions .chip{ cursor:pointer; }
+.tree-reuse-btn{ border-color:rgba(95,212,151,.4) !important; color:#5FD497 !important; }
+.tree-reuse-btn.active{ background:rgba(95,212,151,.15) !important; }
+.tree-reuse-btn:disabled{ opacity:.4; cursor:default; }
+.tl-g{ color:#5FD497; }
+
+/* plein écran */
+.tree-wrap.full{
+  position:fixed; inset:0; z-index:90; background:#080B10; display:flex; flex-direction:column;
+  padding:calc(10px + env(safe-area-inset-top, 0px)) 10px calc(10px + env(safe-area-inset-bottom, 0px));
+}
+.tree-wrap.full .tree-legend{ display:none !important; }
+.tree-wrap.full .tree-toolbar{ margin-bottom:8px; }
+.tree-wrap.full .tree-scroll{ flex:1; max-height:none !important; }
+html.tree-fullscreen body{ overflow:hidden; }
+html.tree-fullscreen nav.tabs{ visibility:hidden; }
+
+/* bascule Liste / Schéma */
+.tree-mode{ display:inline-flex; padding:3px; border-radius:999px; background:var(--panel-2); border:1px solid var(--border); }
+.tm-btn{ border:0; background:none; color:var(--text-dim); font:600 12.5px var(--f-body); padding:6px 12px; border-radius:999px; cursor:pointer; }
+.tm-btn.active{ background:var(--accent); color:#171008; }
+.tree-wrap.mode-list .zoom-controls, .tree-wrap.mode-list .tree-reuse-btn, .tree-wrap.mode-list .only-graph{ display:none !important; }
+
+/* vue Liste */
+.tree-wrap.mode-list .tree-scroll{ background:var(--panel); }
+.tree-list{ padding:6px 0 10px; }
+.tl-row{
+  display:flex; align-items:center; gap:8px; min-height:54px; cursor:pointer;
+  padding:6px 10px 6px calc(8px + var(--d)*16px);
+  background-image:repeating-linear-gradient(to right, transparent 0 15px, rgba(255,255,255,.07) 15px 16px);
+  background-size:calc(var(--d)*16px) 100%; background-repeat:no-repeat; background-position:8px 0;
+  border-left:3px solid transparent; border-bottom:1px solid rgba(255,255,255,.04);
+}
+.tl-row:active{ background-color:rgba(255,255,255,.04); }
+.tl-row .tn-fold{
+  flex:none; width:26px; height:26px; border-radius:8px; border:1px solid var(--border); background:#1E2633;
+  color:var(--text-dim); font:700 12px/1 var(--f-mono); cursor:pointer;
+}
+.tl-row .tn-fold.closed{ color:#171008; background:var(--accent); border-color:var(--accent); }
+.tl-nofold{ flex:none; width:26px; }
+.tl-ic{ flex:none; display:inline-flex; }
+.tl-main{ flex:1; min-width:0; }
+.tl-name{ font:600 14px/1.25 var(--f-body); color:var(--text); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.tl-name .tn-alt{ color:var(--cyan); font-weight:500; }
+.tl-name .tn-rec{ color:#5FD497; }
+.tl-sub{ font:12px/1.3 var(--f-body); color:var(--text-dim); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.tl-sub .bp-used{ color:#5FD497; font-weight:600; }
+.tl-sub .bp-extra{ color:var(--text-faint); }
+.tl-more{ color:var(--accent); font-weight:600; }
+.tl-rate{ flex:none; text-align:right; font:600 14px/1.1 var(--f-mono); color:var(--accent); }
+.tl-rate small{ display:block; font-size:10px; color:var(--text-faint); font-weight:400; }
+.tl-row.leaf .tl-rate{ color:var(--text-dim); }
+.tl-row .tn-done{ flex:none; width:18px; height:18px; accent-color:var(--success); margin:0 0 0 2px; }
+.tl-row.done{ opacity:.45; }
+.tl-row.done .tl-name{ text-decoration:line-through; }
+.tl-row.focus{ border-left-color:var(--accent); background-color:rgba(240,166,49,.10); }
+.tl-row.on-path{ border-left-color:rgba(240,166,49,.55); }
+.tl-row.partner{ border-left-color:#5FD497; background-color:rgba(95,212,151,.10); }
+
+/* résumé des recyclages */
+.tree-reuse-summary{ margin-top:14px; display:flex; flex-direction:column; gap:6px; }
+.trs-title{ font-family:var(--f-display); font-weight:700; font-size:15px; color:#5FD497; margin:6px 2px; }
+.trs-title span{ font-family:var(--f-body); font-weight:400; font-size:12px; color:var(--text-faint); margin-left:6px; }
+.trs-row{
+  display:flex; align-items:center; gap:10px; width:100%; text-align:left; cursor:pointer;
+  background:var(--panel); border:1px solid rgba(95,212,151,.25); border-radius:12px; padding:9px 12px; color:var(--text);
+}
+.trs-row:hover{ border-color:#5FD497; }
+.trs-ic{ display:inline-flex; flex:none; }
+.trs-main{ flex:1; min-width:0; display:flex; flex-direction:column; }
+.trs-main b{ font-weight:600; font-size:14px; }
+.trs-main small, .trs-num small{ color:var(--text-dim); font-size:11.5px; }
+.trs-num{ text-align:right; font-family:var(--f-mono); font-size:12.5px; color:#5FD497; }
+.trs-num b{ font-size:14px; }
 
 /* ============================================================
    VUE HISTORIQUE
@@ -1138,9 +1241,14 @@ html.ios .alt-dz-sub code{ overflow-wrap:anywhere; }
 
 /* Arbre : défilement au doigt + pincement pour zoomer */
 html.ios .tree-scroll{
-  border-radius:22px; max-height:calc(100dvh - 230px); touch-action:pan-x pan-y;
-  -webkit-overflow-scrolling:touch;
+  border-radius:22px; height:calc(100dvh - 250px); max-height:none; touch-action:pan-x pan-y;
+  -webkit-overflow-scrolling:touch; overscroll-behavior:contain;
 }
+html.ios .tree-wrap.full{ padding-left:8px; padding-right:8px; }
+html.ios .tree-wrap.full .tree-scroll{ height:auto; border-radius:18px; }
+html.ios .tree-actions .chip{ padding:7px 12px; font-size:13.5px; }
+html.ios .tree-mode{ background:rgba(255,255,255,.08); border:.5px solid rgba(255,255,255,.14); }
+html.ios .tm-btn{ font-size:14px; padding:7px 14px; }
 html.ios .tree-target-label{ font:650 17px/1.25 var(--f-display); }
 html.ios .zoom-btn{ width:38px; height:38px; border-radius:999px; background:rgba(255,255,255,.10); border:.5px solid rgba(255,255,255,.16); }
 html.ios .zoom-btn.zoom-fit{ padding:0 14px; font-family:var(--f-body); font-size:14px; }
@@ -1335,25 +1443,45 @@ html.ios .consent-banner .consent-actions button{ flex:1; }
 
     <div id="tree-empty" class="empty-hint">Calcule d'abord une chaîne dans l'onglet <b style="color:var(--text)">Calculateur</b> — elle apparaîtra ici automatiquement.</div>
 
+    <div class="tree-wrap" id="tree-wrap">
     <div class="tree-toolbar" style="display:none;">
-      <div class="tree-target-label" id="tree-target-label">—</div>
-      <div class="zoom-controls">
-        <button class="zoom-btn" id="zoom-out" aria-label="Zoom arrière">−</button>
-        <span class="zoom-level" id="zoom-level">100%</span>
-        <button class="zoom-btn" id="zoom-in" aria-label="Zoom avant">+</button>
-        <button class="zoom-btn zoom-fit" id="zoom-reset">Réinitialiser</button>
+      <div class="tree-title-row">
+        <div class="tree-target-label" id="tree-target-label">—</div>
+        <span class="tree-count" id="tree-count"></span>
+      </div>
+      <div class="tree-controls">
+        <div class="tree-mode" role="group" aria-label="Affichage">
+          <button type="button" class="tm-btn" id="tree-mode-list">☰ Liste</button>
+          <button type="button" class="tm-btn" id="tree-mode-graph">⎇ Schéma</button>
+        </div>
+        <div class="zoom-controls">
+          <button class="zoom-btn" id="zoom-out" aria-label="Zoom arrière">−</button>
+          <span class="zoom-level" id="zoom-level">100%</span>
+          <button class="zoom-btn" id="zoom-in" aria-label="Zoom avant">+</button>
+          <button class="zoom-btn zoom-fit" id="zoom-reset">Ajuster</button>
+        </div>
+        <div class="tree-actions">
+          <button class="chip" type="button" id="tree-expand">Tout déplier</button>
+          <button class="chip" type="button" id="tree-collapse">Replier</button>
+          <button class="chip tree-reuse-btn" type="button" id="tree-reuse-toggle">♻ Afficher les recyclages</button>
+          <button class="chip tree-full-btn" type="button" id="tree-full" aria-pressed="false">⛶ Plein écran</button>
+        </div>
       </div>
     </div>
     <div class="tree-legend" style="display:none;">
       <span class="tl-item"><span class="tl-swatch solid"></span>Étape de production</span>
       <span class="tl-item"><span class="tl-swatch dashed"></span>Ressource brute / non détaillé</span>
-      <span class="tl-item"><span class="tl-swatch reuse"></span>♻ Sous-produit réutilisé ailleurs dans la chaîne</span>
-      <span class="tl-item only-desktop">Astuce : molette + <kbd>Ctrl</kbd> ou boutons de zoom pour naviguer</span>
-      <span class="tl-item only-ios">Astuce : pince avec deux doigts pour zoomer, glisse pour te déplacer</span>
+      <span class="tl-item"><b class="tl-g">♻</b> Sous-produit réutilisé dans la chaîne</span>
+      <span class="tl-item"><b>▾ / ▸</b> Replier / déplier une branche</span>
+      <span class="tl-item">Touche une étape : son chemin (orange) et ses recyclages (vert) s'affichent</span>
+      <span class="tl-item only-desktop only-graph">Molette + <kbd>Ctrl</kbd> pour zoomer</span>
+      <span class="tl-item only-ios only-graph">Pince pour zoomer, double-touche pour agrandir</span>
     </div>
     <div class="tree-scroll" id="tree-scroll" style="display:none;">
       <div class="tree-canvas" id="tree-canvas"></div>
     </div>
+    </div>
+    <div class="tree-reuse-summary" id="tree-reuse-summary"></div>
   </section>
 
   <section class="view" id="view-history">
@@ -1432,7 +1560,7 @@ html.ios .consent-banner .consent-actions button{ flex:1; }
 
 <footer>
   <div class="wrap">
-    <span>Données recoupées avec les données officielles du jeu en version 1.2.3.1 : 171 recettes dont 93 alternatives, générateurs (charbon/carburant/nucléaire), chaînes Uranium et Plutonium complètes.</span>
+    <span id="footer-data">Données recoupées avec les données officielles du jeu (1.0+) : toutes les recettes des machines, générateurs (charbon, carburant, nucléaire, biomasse), palier 9 compris.</span>
     <span>Non affilié à Coffee Stain Studios. <a class="only-desktop" href="?vue=telephone">📱 Voir la version téléphone</a></span>
   </div>
 </footer>
@@ -3287,13 +3415,20 @@ function renderItemsView(){
 }
 
 /* ============================================================
-   VUE ARBRE — construction, layout et rendu SVG
+   VUE ARBRE (v27) — construction, mise en page et rendu rapide
+   - Cases en HTML positionné (plus de <foreignObject>, très lent sur téléphone) et UN seul
+     tracé SVG pour toutes les liaisons.
+   - Branches repliables (repli automatique des grands arbres).
+   - Liens de recyclage affichés seulement à la demande : toucher une case montre son chemin
+     et ses recyclages ; un bouton les affiche tous ; une liste les résume sous l'arbre.
+   - Zoom centré sur les doigts / la souris, plein écran, double-toucher.
    ============================================================ */
-const TREE_NODE_W = 172, TREE_NODE_H = 92, TREE_H_GAP = 20, TREE_V_GAP = 54;
+const TREE_NODE_W = 172, TREE_NODE_H = 92, TREE_H_GAP = 18, TREE_V_GAP = 46, TREE_PAD = 28;
 
-function buildTreeNode(itemId, rate, depth, ancestors){
+function buildTreeNode(itemId, rate, depth, ancestors, path){
   ancestors = ancestors || new Set();
-  const node = { itemId, rate, depth, children:[], byproducts:[] };
+  path = path || "0";
+  const node = { itemId, rate, depth, children:[], byproducts:[], path };
   if(depth > 28 || ancestors.has(itemId)) return node; // garde-fou anti-boucle (profondeur ou cycle réel)
   const recipe = getRecipe(itemId);
   if(!recipe) return node; // feuille : brut / sous-produit / non détaillé
@@ -3308,16 +3443,22 @@ function buildTreeNode(itemId, rate, depth, ancestors){
     node.byproducts.push({ itemId:outId, rate:outAmt*ratio });
   }
   ancestors.add(itemId);
-  for(const [inId,inAmt] of recipe.inputs){
-    node.children.push(buildTreeNode(inId, inAmt*ratio, depth+1, ancestors));
-  }
+  recipe.inputs.forEach(([inId,inAmt],ci)=>{
+    node.children.push(buildTreeNode(inId, inAmt*ratio, depth+1, ancestors, path+"-"+ci));
+  });
   ancestors.delete(itemId);
   return node;
 }
+function countSubtree(n){ let k = 1; for(const c of n.children) k += countSubtree(c); return k; }
 
-function layoutTree(root){
+// état de l'arbre affiché
+const treeState = { root:null, layout:null, collapsed:new Set(), focus:null, showAllReuse:false, key:null, mode:null };
+
+function layoutTree(root, collapsed){
+  collapsed = collapsed || new Set();
+  const open = n => n.children.length && !collapsed.has(n.path);
   function computeWidth(node){
-    if(!node.children.length){ node._w = TREE_NODE_W; return node._w; }
+    if(!open(node)){ node._w = TREE_NODE_W; return node._w; }
     let w = 0;
     for(const c of node.children) w += computeWidth(c);
     w += TREE_H_GAP*(node.children.length-1);
@@ -3325,112 +3466,336 @@ function layoutTree(root){
     return node._w;
   }
   computeWidth(root);
-
   const nodes = [], edges = [];
-  function place(node, x, y, path){
-    node.path = path;
+  function place(node, x, y, parent){
     node.x = x + node._w/2 - TREE_NODE_W/2;
     node.y = y;
+    node.parent = parent || null;
     nodes.push(node);
-    if(node.children.length){
+    if(open(node)){
       let childrenW = 0;
       for(const c of node.children) childrenW += c._w;
       childrenW += TREE_H_GAP*(node.children.length-1);
       let cx = x + (node._w - childrenW)/2;
-      let ci = 0;
       for(const c of node.children){
-        place(c, cx, y+TREE_NODE_H+TREE_V_GAP, path+"-"+ci);
+        place(c, cx, y+TREE_NODE_H+TREE_V_GAP, node);
         edges.push({ from:node, to:c });
         cx += c._w + TREE_H_GAP;
-        ci++;
       }
     }
   }
-  place(root, 0, 0, "0");
+  place(root, 0, 0, null);
 
-  // liens de réutilisation : un sous-produit d'un nœud qui correspond à un
-  // item redemandé ailleurs dans l'arbre (même id) devient une flèche pointillée
+  // recyclage : un sous-produit d'une case qui est demandé ailleurs (même pièce) dans l'arbre VISIBLE.
+  // Index par pièce : linéaire, et plus de produit cartésien de toutes les cases.
+  const byItem = new Map();
+  for(const n of nodes){ if(!byItem.has(n.itemId)) byItem.set(n.itemId, []); byItem.get(n.itemId).push(n); }
   const reuseLinks = [];
   for(const producer of nodes){
     for(const bp of producer.byproducts){
-      for(const consumer of nodes){
-        if(consumer===producer) continue;
-        if(consumer.itemId===bp.itemId){
-          reuseLinks.push({ producer, consumer, itemId:bp.itemId, rate:bp.rate });
-        }
+      for(const consumer of (byItem.get(bp.itemId) || [])){
+        if(consumer !== producer) reuseLinks.push({ producer, consumer, itemId:bp.itemId, rate:bp.rate });
       }
     }
   }
-
-  const width = Math.max(...nodes.map(n=>n.x+TREE_NODE_W));
-  const height = Math.max(...nodes.map(n=>n.y+TREE_NODE_H));
-  return { nodes, edges, reuseLinks, width, height };
+  let width = 0, height = 0;
+  for(const n of nodes){ width = Math.max(width, n.x+TREE_NODE_W); height = Math.max(height, n.y+TREE_NODE_H); }
+  return { nodes, edges, reuseLinks, width, height, byItem };
 }
 
-// état "terminé" des nœuds de l'arbre pour le calcul actuellement affiché ; clé = chemin positionnel
-// du nœud. Remis à zéro / rechargé par syncHistory() à chaque nouveau calcul. Persisté dans l'historique
-// hors ligne (localStorage) si la sauvegarde est activée — sinon gardé seulement en mémoire.
+// état "terminé" des cases pour le calcul affiché ; clé = chemin positionnel de la case.
+// Persisté dans l'historique hors ligne si la sauvegarde est activée.
 const treeDoneNodes = new Set();
 function toggleTreeDone(path, checkbox){
   if(checkbox.checked) treeDoneNodes.add(path);
   else treeDoneNodes.delete(path);
-  const card = checkbox.closest(".tree-node");
+  const card = checkbox.closest(".tree-node, .tl-row");
   if(card) card.classList.toggle("done", checkbox.checked);
   if(activeHistoryKey) upsertHistoryEntry();
 }
 
-function treeNodeHtml(n){
+function escAttr(s){ return String(s).replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/</g,"&lt;"); }
+
+function treeNodeHtml(n, L){
   const item = ITEMS[n.itemId];
   const color = famColor(item.fam);
   const isLeaf = !n.recipe;
-  let sub;
-  if(isLeaf) sub = item.category==="raw" ? "Ressource brute" : "Non détaillé";
-  else sub = `${fmtCeil(n.buildings)}× ${n.buildingName}`;
-  const bpHtml = (n.byproducts && n.byproducts.length)
-    ? `<div class="tn-byp">${n.byproducts.map(b=>`♻ +${fmt(b.rate)}/min ${ITEMS[b.itemId].name}`).join(" · ")}</div>`
-    : "";
+  const sub = isLeaf ? (item.category==="raw" ? "Ressource brute" : "Non détaillé") : `${fmtCeil(n.buildings)}× ${n.buildingName}`;
+  // sous-produits : vert s'il est réutilisé ailleurs dans l'arbre visible, gris sinon (surplus)
+  let byp = "";
+  if(n.byproducts.length){
+    const parts = n.byproducts.map(b=>{
+      const used = (L.byItem.get(b.itemId) || []).some(c=>c!==n);
+      return `<span class="${used?"bp-used":"bp-extra"}">${used?"♻":"+"} ${fmt(b.rate)} ${ITEMS[b.itemId].name}</span>`;
+    });
+    byp = `<div class="tn-byp">${parts.join(" · ")}</div>`;
+  }
+  const recycledIn = (L.reuseByConsumer.get(n) || 0) ? `<span class="tn-rec" title="Peut être couvert par un sous-produit recyclé de la chaîne">♻</span>` : "";
   const done = treeDoneNodes.has(n.path);
-  return `<foreignObject x="${n.x}" y="${n.y}" width="${TREE_NODE_W}" height="${TREE_NODE_H}">
-    <div xmlns="http://www.w3.org/1999/xhtml" class="tree-node${isLeaf?" leaf":""}${done?" done":""}" style="border-color:${isLeaf?'#3a4655':color}">
-      <input type="checkbox" class="tn-done" title="Marquer comme terminé" ${done?"checked":""} onchange="toggleTreeDone('${n.path}', this)" onmousedown="event.stopPropagation()"/>
-      <div class="tn-top"><span class="tn-ic">${itemIcon(n.itemId,22)}</span><span class="tn-name" title="${item.name}${n.recipe&&n.recipe.alt?' — '+n.recipe.name:''}">${item.name}${n.recipe&&n.recipe.alt?` <span style="color:var(--cyan)">·${n.recipe.name}</span>`:""}</span></div>
-      <div class="tn-rate">${fmt(n.rate)} /min</div>
-      <div class="tn-sub">${sub}</div>
-      ${bpHtml}
-    </div>
-  </foreignObject>`;
+  const hidden = n.children.length && treeState.collapsed.has(n.path) ? countSubtree(n)-1 : 0;
+  const fold = n.children.length
+    ? `<button type="button" class="tn-fold${hidden?" closed":""}" data-fold="${n.path}" aria-label="${hidden?"Déplier":"Replier"} cette branche">${hidden?`▸ ${hidden}`:"▾"}</button>` : "";
+  const altName = n.recipe && n.recipe.alt ? ` <span class="tn-alt">· ${n.recipe.name}</span>` : "";
+  return `<div class="tree-node${isLeaf?" leaf":""}${done?" done":""}" data-path="${n.path}" style="left:${n.x+TREE_PAD}px;top:${n.y+TREE_PAD}px;--c:${isLeaf?"#3a4655":color}">
+  <input type="checkbox" class="tn-done" title="Marquer comme terminé" aria-label="Marquer comme terminé"${done?" checked":""}>
+  <div class="tn-top"><span class="tn-ic">${itemIcon(n.itemId,20)}</span><span class="tn-name" title="${escAttr(item.name + (n.recipe&&n.recipe.alt ? " — "+n.recipe.name : ""))}">${item.name}${altName}</span>${recycledIn}</div>
+  <div class="tn-rate">${fmt(n.rate)} /min</div>
+  <div class="tn-sub">${sub}</div>
+  ${byp}${fold}
+</div>`;
 }
 
-function renderTreeSVG(root){
-  const { nodes, edges, reuseLinks, width, height } = layoutTree(root);
-  const pad = 4;
-  let edgesSvg = "";
-  for(const e of edges){
-    const x1 = e.from.x + TREE_NODE_W/2, y1 = e.from.y + TREE_NODE_H;
-    const x2 = e.to.x + TREE_NODE_W/2, y2 = e.to.y;
-    const midY = (y1+y2)/2;
-    edgesSvg += `<path d="M${x1},${y1} C${x1},${midY} ${x2},${midY} ${x2},${y2}" fill="none" stroke="#2A3441" stroke-width="1.6"/>`;
+function edgePath(e){
+  const x1 = e.from.x + TREE_NODE_W/2 + TREE_PAD, y1 = e.from.y + TREE_NODE_H + TREE_PAD;
+  const x2 = e.to.x + TREE_NODE_W/2 + TREE_PAD, y2 = e.to.y + TREE_PAD;
+  const midY = (y1+y2)/2;
+  return `M${x1},${y1}C${x1},${midY} ${x2},${midY} ${x2},${y2}`;
+}
+function reusePath(l){
+  // courbe douce du bord droit du producteur vers le bord droit du consommateur
+  const x1 = l.producer.x + TREE_NODE_W + TREE_PAD, y1 = l.producer.y + TREE_NODE_H*0.8 + TREE_PAD;
+  const x2 = l.consumer.x + TREE_NODE_W + TREE_PAD, y2 = l.consumer.y + TREE_NODE_H*0.5 + TREE_PAD;
+  const bend = Math.min(140, 30 + Math.abs(y2-y1)*0.25 + Math.abs(x2-x1)*0.08);
+  return `M${x1},${y1}C${x1+bend},${y1} ${x2+bend},${y2} ${x2+2},${y2}`;
+}
+
+// Calque des liens : liaisons normales (un seul tracé), chemin de la case choisie, recyclages visibles
+function renderTreeLinks(){
+  const L = treeState.layout; if(!L) return;
+  const focus = treeState.focus ? L.nodes.find(n=>n.path===treeState.focus) : null;
+  const onPath = new Set();
+  if(focus){ for(let n = focus; n; n = n.parent) onPath.add(n); }
+  if(treeState.mode==="list"){
+    const partnersL = new Set();
+    if(focus) for(const l of L.reuseLinks){ if(l.producer===focus) partnersL.add(l.consumer); if(l.consumer===focus) partnersL.add(l.producer); }
+    for(const el of document.querySelectorAll("#tree-list .tl-row")){
+      const n = L.nodeByPath.get(el.dataset.path);
+      el.classList.toggle("focus", n===focus);
+      el.classList.toggle("on-path", !!focus && onPath.has(n) && n!==focus);
+      el.classList.toggle("partner", partnersL.has(n));
+    }
+    return;
   }
-  let reuseSvg = "";
-  for(const link of reuseLinks){
-    // part du coin bas-droit du producteur (là où s'affiche le sous-produit), arrive sur le côté du consommateur
-    const x1 = link.producer.x + TREE_NODE_W, y1 = link.producer.y + TREE_NODE_H - 10;
-    const x2 = link.consumer.x + TREE_NODE_W/2, y2 = link.consumer.y + TREE_NODE_H/2;
-    const dx = Math.max(60, Math.abs(x2-x1)*0.5);
-    reuseSvg += `<path d="M${x1},${y1} C${x1+dx},${y1} ${x2+dx},${y2} ${x2+TREE_NODE_W/2+6},${y2}" fill="none" stroke="var(--success)" stroke-width="1.6" stroke-dasharray="5 4" opacity="0.75" marker-end="url(#reuseArrow)"/>`;
+  const svg = document.getElementById("tree-links");
+  if(!svg) return;
+  let base = "", hi = "";
+  for(const e of L.edges){
+    const d = edgePath(e);
+    if(onPath.has(e.to) && onPath.has(e.from)) hi += d; else base += d;
   }
-  const defs = `<defs><marker id="reuseArrow" markerWidth="9" markerHeight="9" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="var(--success)"/></marker></defs>`;
-  let nodesSvg = nodes.map(treeNodeHtml).join("");
-  return `<svg width="${width+pad*2+40}" height="${height+pad*2}" viewBox="${-pad} ${-pad} ${width+pad*2+40} ${height+pad*2}" xmlns="http://www.w3.org/2000/svg">${defs}${edgesSvg}${reuseSvg}${nodesSvg}</svg>`;
+  let reuse = "";
+  const shown = L.reuseLinks.filter(l => treeState.showAllReuse || (focus && (l.producer===focus || l.consumer===focus)));
+  for(const l of shown){
+    const strong = focus && (l.producer===focus || l.consumer===focus);
+    reuse += `<path class="tl-reuse${strong?" strong":""}" d="${reusePath(l)}" marker-end="url(#tl-arrow)"/>`;
+  }
+  svg.innerHTML = `<defs><marker id="tl-arrow" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0L6,3L0,6Z" fill="#5FD497"/></marker></defs>
+    <path class="tl-edges" d="${base}"/>${hi?`<path class="tl-edges hi" d="${hi}"/>`:""}${reuse}`;
+  // cases : mise en avant de la case choisie, de son chemin et de ses partenaires de recyclage
+  const partners = new Set();
+  if(focus) for(const l of L.reuseLinks){ if(l.producer===focus) partners.add(l.consumer); if(l.consumer===focus) partners.add(l.producer); }
+  const canvas = document.getElementById("tree-canvas");
+  canvas.classList.toggle("has-focus", !!focus);
+  for(const el of canvas.querySelectorAll(".tree-node")){
+    const n = L.nodeByPath.get(el.dataset.path);
+    el.classList.toggle("focus", n===focus);
+    el.classList.toggle("on-path", !!focus && onPath.has(n) && n!==focus);
+    el.classList.toggle("partner", partners.has(n));
+  }
+  const btn = document.getElementById("tree-reuse-toggle");
+  if(btn){
+    btn.classList.toggle("active", treeState.showAllReuse);
+    btn.textContent = `♻ ${treeState.showAllReuse ? "Masquer" : "Afficher"} les recyclages${L.reuseLinks.length?` (${L.reuseLinks.length})`:""}`;
+    btn.disabled = !L.reuseLinks.length;
+  }
+}
+
+// Recyclages sur l'arbre ENTIER (même dans les branches repliées), pour la liste résumée
+function fullReuseLinks(root){
+  const all = [];
+  (function walk(n){ all.push(n); n.children.forEach(walk); })(root);
+  const byItem = new Map();
+  for(const n of all){ if(!byItem.has(n.itemId)) byItem.set(n.itemId, []); byItem.get(n.itemId).push(n); }
+  const links = [];
+  for(const p of all) for(const bp of p.byproducts) for(const c of (byItem.get(bp.itemId)||[])) if(c!==p) links.push({ producer:p, consumer:c, itemId:bp.itemId, rate:bp.rate });
+  return links;
+}
+// déplie tout le chemin jusqu'à une étape (sans rien replier d'autre)
+function revealTreePath(path){
+  const parts = path.split("-");
+  for(let k = 1; k < parts.length; k++) treeState.collapsed.delete(parts.slice(0,k).join("-"));
+}
+// Liste lisible des recyclages de la chaîne (sous l'arbre)
+function renderTreeReuseSummary(){
+  const el = document.getElementById("tree-reuse-summary"); if(!el) return;
+  const links = treeState.root ? fullReuseLinks(treeState.root) : [];
+  if(!links.length){ el.innerHTML = ""; return; }
+  const agg = new Map();
+  for(const l of links){
+    if(!agg.has(l.itemId)) agg.set(l.itemId, { producers:new Map(), consumers:new Set() });
+    const a = agg.get(l.itemId);
+    a.producers.set(l.producer, l.rate);
+    a.consumers.add(l.consumer);
+  }
+  let html = `<div class="trs-title">♻ Recyclages dans cette chaîne <span>touche une ligne pour la voir dans l'arbre</span></div>`;
+  for(const [itemId, a] of agg){
+    const made = [...a.producers.values()].reduce((s,v)=>s+v,0);
+    const need = [...a.consumers].reduce((s,c)=>s+c.rate,0);
+    const from = [...new Set([...a.producers.keys()].map(p=>ITEMS[p.itemId].name))].join(", ");
+    const firstProducer = [...a.producers.keys()][0];
+    const consumersPaths = [...a.consumers].map(c=>c.path).join(",");
+    html += `<button type="button" class="trs-row" data-goto="${firstProducer.path}" data-also="${consumersPaths}">
+      <span class="trs-ic">${itemIcon(itemId,22)}</span>
+      <span class="trs-main"><b>${ITEMS[itemId].name}</b><small>produit par ${from}</small></span>
+      <span class="trs-num"><b>${fmt(made)}</b>/min<br><small>besoin ${fmt(need)}/min</small></span>
+    </button>`;
+  }
+  el.innerHTML = html;
+}
+
+
+/* ---- Vue LISTE (par défaut sur téléphone) : l'arbre en lignes indentées, texte lisible,
+   défilement vertical natif. Même état que le schéma (replis, terminé, case touchée). ---- */
+function treeListRowHtml(n, L){
+  const item = ITEMS[n.itemId];
+  const isLeaf = !n.recipe;
+  const sub = isLeaf ? (item.category==="raw" ? "Ressource brute" : "Non détaillé") : `${fmtCeil(n.buildings)}× ${n.buildingName}`;
+  let byp = "";
+  if(n.byproducts.length){
+    byp = n.byproducts.map(b=>{
+      const used = (L.byItem.get(b.itemId) || []).some(c=>c!==n);
+      return ` · <span class="${used?"bp-used":"bp-extra"}">${used?"♻":"+"} ${fmt(b.rate)} ${ITEMS[b.itemId].name}</span>`;
+    }).join("");
+  }
+  const rec = (L.reuseByConsumer.get(n) || 0) ? ` <span class="tn-rec" title="Peut être couvert par un sous-produit recyclé">♻</span>` : "";
+  const hidden = n.children.length && treeState.collapsed.has(n.path) ? countSubtree(n)-1 : 0;
+  const fold = n.children.length
+    ? `<button type="button" class="tn-fold${hidden?" closed":""}" data-fold="${n.path}" aria-label="${hidden?"Déplier":"Replier"}">${hidden?"▸":"▾"}</button>`
+    : `<span class="tl-nofold"></span>`;
+  const done = treeDoneNodes.has(n.path);
+  const alt = n.recipe && n.recipe.alt ? ` <span class="tn-alt">· ${n.recipe.name}</span>` : "";
+  const depth = Math.min(n.depth, 10);
+  return `<div class="tl-row${isLeaf?" leaf":""}${done?" done":""}" data-path="${n.path}" style="--d:${depth};--c:${famColor(item.fam)}">
+  ${fold}<span class="tl-ic">${itemIcon(n.itemId,24)}</span>
+  <div class="tl-main"><div class="tl-name">${item.name}${alt}${rec}</div><div class="tl-sub">${sub}${byp}${hidden?` · <b class="tl-more">${hidden} étape(s) repliée(s)</b>`:""}</div></div>
+  <div class="tl-rate">${fmt(n.rate)}<small>/min</small></div>
+  <input type="checkbox" class="tn-done" aria-label="Marquer comme terminé"${done?" checked":""}>
+</div>`;
+}
+function renderTreeList(L){
+  const canvas = document.getElementById("tree-canvas");
+  canvas.style.width = ""; canvas.style.height = "";
+  canvas.innerHTML = `<div class="tree-list" id="tree-list">${L.nodes.map(n=>treeListRowHtml(n, L)).join("")}</div>`;
+}
+
+function renderTreeCanvas(){
+  const L = layoutTree(treeState.root, treeState.collapsed);
+  L.nodeByPath = new Map(L.nodes.map(n=>[n.path,n]));
+  L.reuseByConsumer = new Map();
+  for(const l of L.reuseLinks) L.reuseByConsumer.set(l.consumer, (L.reuseByConsumer.get(l.consumer)||0)+1);
+  treeState.layout = L;
+  if(treeState.focus && !L.nodeByPath.has(treeState.focus)) treeState.focus = null;
+  const wrap = document.getElementById("tree-wrap");
+  wrap.classList.toggle("mode-list", treeState.mode==="list");
+  wrap.classList.toggle("mode-graph", treeState.mode!=="list");
+  document.getElementById("tree-mode-list").classList.toggle("active", treeState.mode==="list");
+  document.getElementById("tree-mode-graph").classList.toggle("active", treeState.mode!=="list");
+  const total0 = countSubtree(treeState.root);
+  const info0 = document.getElementById("tree-count");
+  if(info0) info0.textContent = L.nodes.length < total0 ? `${L.nodes.length} / ${total0} étapes affichées` : `${total0} étapes`;
+  if(treeState.mode==="list"){
+    treeState.W = 0; treeState.H = 0;
+    renderTreeList(L);
+    renderTreeLinks();
+    renderTreeReuseSummary();
+    return;
+  }
+  const W = L.width + TREE_PAD*2 + 150, H = L.height + TREE_PAD*2;
+  const canvas = document.getElementById("tree-canvas");
+  canvas.innerHTML = `<div class="tree-stage" id="tree-stage" style="width:${W}px;height:${H}px">
+    <svg class="tree-links" id="tree-links" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" aria-hidden="true"></svg>
+    ${L.nodes.map(n=>treeNodeHtml(n, L)).join("")}
+  </div>`;
+  treeState.W = W; treeState.H = H;
+  renderTreeLinks();
+  renderTreeReuseSummary();
+  applyTreeZoom();
 }
 
 let treeZoom = 1;
-function setTreeZoom(z){
-  treeZoom = Math.max(0.25, Math.min(2, Math.round(z*100)/100));
-  const canvas = document.getElementById("tree-canvas");
-  if(canvas) canvas.style.transform = `scale(${treeZoom})`;
+// Applique le zoom : la scène est mise à l'échelle et le conteneur prend la taille zoomée
+// (les barres de défilement correspondent donc à ce qu'on voit).
+function applyTreeZoom(){
+  const canvas = document.getElementById("tree-canvas"), stage = document.getElementById("tree-stage");
+  if(!stage) return;
+  stage.style.transform = `scale(${treeZoom})`;
+  canvas.style.width = Math.ceil(treeState.W*treeZoom) + "px";
+  canvas.style.height = Math.ceil(treeState.H*treeZoom) + "px";
   const lvl = document.getElementById("zoom-level");
   if(lvl) lvl.textContent = Math.round(treeZoom*100)+"%";
+}
+// fx/fy : point (dans la zone visible) qui doit rester sous les doigts / la souris
+function setTreeZoom(z, fx, fy){
+  const sc = document.getElementById("tree-scroll");
+  const old = treeZoom;
+  treeZoom = Math.max(0.15, Math.min(2.5, z));
+  if(fx === undefined){ fx = sc.clientWidth/2; fy = sc.clientHeight/2; }
+  const cx = (sc.scrollLeft + fx)/old, cy = (sc.scrollTop + fy)/old;
+  applyTreeZoom();
+  sc.scrollLeft = cx*treeZoom - fx;
+  sc.scrollTop = cy*treeZoom - fy;
+}
+// Pincement fluide : pendant le geste, seule une transformation GPU est appliquée (aucun recalcul de
+// mise en page ni de défilement) ; tout est « validé » une seule fois quand les doigts se lèvent.
+let treePinch = null;
+function treePinchStart(fx, fy){
+  const sc = document.getElementById("tree-scroll"), st = document.getElementById("tree-stage");
+  if(!st) return;
+  treePinch = { z0:treeZoom, z:treeZoom, sl:sc.scrollLeft, stp:sc.scrollTop,
+                cx:(sc.scrollLeft+fx)/treeZoom, cy:(sc.scrollTop+fy)/treeZoom, mx:fx, my:fy };
+  st.classList.add("zooming");
+}
+function treePinchMove(scale, mx, my){
+  if(!treePinch) return;
+  const st = document.getElementById("tree-stage");
+  const z = Math.max(0.15, Math.min(2.5, treePinch.z0*scale));
+  treePinch.z = z; treePinch.mx = mx; treePinch.my = my;
+  const tx = mx + treePinch.sl - treePinch.cx*z, ty = my + treePinch.stp - treePinch.cy*z;
+  st.style.transform = `translate3d(${tx}px,${ty}px,0) scale(${z})`;
+  const lvl = document.getElementById("zoom-level"); if(lvl) lvl.textContent = Math.round(z*100)+"%";
+}
+function treePinchEnd(){
+  if(!treePinch) return;
+  const sc = document.getElementById("tree-scroll"), st = document.getElementById("tree-stage");
+  const P = treePinch; treePinch = null;
+  treeZoom = P.z;
+  applyTreeZoom();
+  sc.scrollLeft = P.cx*P.z - P.mx;
+  sc.scrollTop = P.cy*P.z - P.my;
+  if(st) st.classList.remove("zooming");
+}
+function fitTreeZoom(){
+  const sc = document.getElementById("tree-scroll");
+  if(treeState.mode==="list" || !treeState.W) return;
+  const fitW = (sc.clientWidth - 8)/treeState.W;
+  // sur téléphone on ne descend pas sous 45 % : en dessous le texte des cases est illisible
+  const min = isIosLayout() ? 0.45 : 0.2;
+  treeZoom = Math.max(min, Math.min(1, fitW));
+  applyTreeZoom();
+  // centre la case du produit final en haut
+  const root = treeState.layout.nodes[0];
+  sc.scrollTop = 0;
+  sc.scrollLeft = (root.x + TREE_PAD + TREE_NODE_W/2)*treeZoom - sc.clientWidth/2;
+}
+function scrollTreeTo(node){
+  const sc = document.getElementById("tree-scroll");
+  if(treeState.mode==="list"){
+    const row = document.querySelector(`#tree-list .tl-row[data-path="${node.path}"]`);
+    if(row) sc.scrollTo({ top: row.offsetTop - sc.clientHeight/3, behavior:"smooth" });
+    return;
+  }
+  sc.scrollTo({ left:(node.x + TREE_PAD + TREE_NODE_W/2)*treeZoom - sc.clientWidth/2,
+                top:(node.y + TREE_PAD + TREE_NODE_H/2)*treeZoom - sc.clientHeight/2, behavior:"smooth" });
 }
 
 function renderTreeView(){
@@ -3443,34 +3808,148 @@ function renderTreeView(){
     toolbar.style.display = "none";
     legend.style.display = "none";
     scroll.style.display = "none";
+    document.getElementById("tree-reuse-summary").innerHTML = "";
     return;
   }
   empty.style.display = "none";
   toolbar.style.display = "flex";
   legend.style.display = "flex";
   scroll.style.display = "block";
-
   document.getElementById("tree-target-label").textContent =
     `${ITEMS[lastResult.targetId].name} — ${fmt(lastResult.targetRate)} /min`;
 
-  const treeRoot = buildTreeNode(lastResult.targetId, lastResult.targetRate, 0);
-  const layout = layoutTree(treeRoot);
-  document.getElementById("tree-canvas").innerHTML = renderTreeSVG(treeRoot);
-
-  // zoom initial ajusté pour que l'arbre tienne dans la largeur visible (sans jamais agrandir au-delà de 100%)
-  const availableW = scroll.clientWidth - 24;
-  const fitZoom = availableW > 0 ? Math.min(1, (availableW/(layout.width+72))) : 1;
-  setTreeZoom(Math.max(0.25, fitZoom));
+  if(!treeState.mode) treeState.mode = isIosLayout() ? "list" : "graph";
+  const key = lastResult.targetId + "|" + lastResult.targetRate + "|" + JSON.stringify(recipeChoice);
+  const fresh = key !== treeState.key;
+  treeState.root = buildTreeNode(lastResult.targetId, lastResult.targetRate, 0);
+  if(fresh){
+    // nouvel arbre : repli automatique des grands arbres pour qu'ils restent lisibles
+    treeState.key = key; treeState.focus = null; treeState.showAllReuse = false;
+    treeState.collapsed = new Set();
+    const total = countSubtree(treeState.root);
+    const limit = isIosLayout() ? 45 : 90;
+    if(total > limit){
+      const depth = isIosLayout() ? 3 : 4;
+      (function walk(n){ if(n.depth >= depth && n.children.length) treeState.collapsed.add(n.path); n.children.forEach(walk); })(treeState.root);
+    }
+  }
+  renderTreeCanvas();
+  if(fresh && treeState.mode!=="list") fitTreeZoom();
 }
 
-document.getElementById("zoom-in").addEventListener("click", ()=>setTreeZoom(treeZoom+0.15));
-document.getElementById("zoom-out").addEventListener("click", ()=>setTreeZoom(treeZoom-0.15));
-document.getElementById("zoom-reset").addEventListener("click", ()=>setTreeZoom(1));
-document.getElementById("tree-scroll").addEventListener("wheel",(e)=>{
-  if(!e.ctrlKey) return;
-  e.preventDefault();
-  setTreeZoom(treeZoom + (e.deltaY<0?0.08:-0.08));
-}, { passive:false });
+// --- interactions ---
+(function initTreeInteractions(){
+  const canvas = document.getElementById("tree-canvas");
+  const sc = document.getElementById("tree-scroll");
+  canvas.addEventListener("click", (e)=>{
+    const cb = e.target.closest(".tn-done");
+    if(cb){ toggleTreeDone(cb.closest("[data-path]").dataset.path, cb); return; }
+    const fold = e.target.closest(".tn-fold");
+    if(fold){
+      const path = fold.dataset.fold;
+      // garde la case repliée/dépliée au même endroit de l'écran
+      if(treeState.mode==="list"){
+        const row = fold.closest(".tl-row"), y0 = row.offsetTop - sc.scrollTop;
+        if(treeState.collapsed.has(path)) treeState.collapsed.delete(path); else treeState.collapsed.add(path);
+        renderTreeCanvas();
+        const row2 = document.querySelector(`#tree-list .tl-row[data-path="${path}"]`);
+        if(row2) sc.scrollTop = row2.offsetTop - y0;
+        return;
+      }
+      const before = treeState.layout.nodeByPath.get(path);
+      const sx = before.x*treeZoom - sc.scrollLeft, sy = before.y*treeZoom - sc.scrollTop;
+      if(treeState.collapsed.has(path)) treeState.collapsed.delete(path); else treeState.collapsed.add(path);
+      renderTreeCanvas();
+      const after = treeState.layout.nodeByPath.get(path);
+      sc.scrollLeft = after.x*treeZoom - sx; sc.scrollTop = after.y*treeZoom - sy;
+      return;
+    }
+    const node = e.target.closest(".tree-node, .tl-row");
+    treeState.focus = node && node.dataset.path !== treeState.focus ? node.dataset.path : null;
+    renderTreeLinks();
+  });
+  document.getElementById("tree-reuse-summary").addEventListener("click", (e)=>{
+    const row = e.target.closest(".trs-row"); if(!row) return;
+    // déplie ce qu'il faut pour voir le producteur et ceux qui réutilisent son sous-produit
+    revealTreePath(row.dataset.goto);
+    (row.dataset.also || "").split(",").filter(Boolean).forEach(revealTreePath);
+    renderTreeCanvas();
+    const n = treeState.layout.nodeByPath.get(row.dataset.goto); if(!n) return;
+    treeState.focus = n.path; renderTreeLinks(); scrollTreeTo(n);
+    if(!document.querySelector(".tree-wrap.full")) document.getElementById("tree-scroll").scrollIntoView({ behavior:"smooth", block:"center" });
+  });
+  document.getElementById("tree-reuse-toggle").addEventListener("click", ()=>{
+    treeState.showAllReuse = !treeState.showAllReuse; renderTreeLinks();
+  });
+  function setTreeMode(m){
+    if(treeState.mode === m) return;
+    treeState.mode = m; renderTreeCanvas();
+    if(m==="graph") fitTreeZoom(); else document.getElementById("tree-scroll").scrollTop = 0;
+  }
+  document.getElementById("tree-mode-list").addEventListener("click", ()=>setTreeMode("list"));
+  document.getElementById("tree-mode-graph").addEventListener("click", ()=>setTreeMode("graph"));
+  document.getElementById("tree-expand").addEventListener("click", ()=>{
+    treeState.collapsed.clear(); renderTreeCanvas(); fitTreeZoom();
+  });
+  document.getElementById("tree-collapse").addEventListener("click", ()=>{
+    treeState.collapsed.clear();
+    (function walk(n){ if(n.depth >= 2 && n.children.length) treeState.collapsed.add(n.path); n.children.forEach(walk); })(treeState.root);
+    renderTreeCanvas(); fitTreeZoom();
+  });
+  document.getElementById("zoom-in").addEventListener("click", ()=>setTreeZoom(treeZoom*1.25));
+  document.getElementById("zoom-out").addEventListener("click", ()=>setTreeZoom(treeZoom/1.25));
+  document.getElementById("zoom-reset").addEventListener("click", fitTreeZoom);
+  sc.addEventListener("wheel",(e)=>{
+    if(!e.ctrlKey) return;
+    e.preventDefault();
+    const r = sc.getBoundingClientRect();
+    setTreeZoom(treeZoom*(e.deltaY<0?1.1:1/1.1), e.clientX-r.left, e.clientY-r.top);
+  }, { passive:false });
+  // plein écran
+  const wrap = document.getElementById("tree-wrap");
+  const fullBtn = document.getElementById("tree-full");
+  function setFull(on){
+    wrap.classList.toggle("full", on);
+    document.documentElement.classList.toggle("tree-fullscreen", on);
+    fullBtn.textContent = on ? "✕ Fermer" : "⛶ Plein écran";
+    fullBtn.setAttribute("aria-pressed", on ? "true" : "false");
+    requestAnimationFrame(fitTreeZoom);
+  }
+  fullBtn.addEventListener("click", ()=>setFull(!wrap.classList.contains("full")));
+  document.addEventListener("keydown", (e)=>{ if(e.key==="Escape" && wrap.classList.contains("full")) setFull(false); });
+  window.closeTreeFullscreen = ()=>{ if(wrap.classList.contains("full")) setFull(false); };
+
+  // pincement à deux doigts (zoom centré sur les doigts) + double-toucher
+  let pinch = null, lastTap = 0;
+  const mid = (t)=>{ const r = sc.getBoundingClientRect(); return [ (t[0].clientX+t[1].clientX)/2 - r.left, (t[0].clientY+t[1].clientY)/2 - r.top ]; };
+  const dist = (t)=> Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
+  sc.addEventListener("touchstart", (e)=>{
+    if(treeState.mode==="list") return;
+    if(e.touches.length===2){
+      pinch = { d0:dist(e.touches) };
+      const [fx, fy] = mid(e.touches);
+      treePinchStart(fx, fy);
+    } else if(e.touches.length===1){
+      const now = Date.now();
+      if(now - lastTap < 300 && !e.target.closest(".tn-fold, .tn-done")){
+        const r = sc.getBoundingClientRect();
+        const fx = e.touches[0].clientX - r.left, fy = e.touches[0].clientY - r.top;
+        setTreeZoom(treeZoom < 0.9 ? Math.min(1.2, treeZoom*2) : treeZoom/2, fx, fy);
+        lastTap = 0;
+      } else lastTap = now;
+    }
+  }, { passive:true });
+  sc.addEventListener("touchmove", (e)=>{
+    if(pinch && e.touches.length===2){
+      e.preventDefault();
+      const [mx, my] = mid(e.touches);
+      treePinchMove(dist(e.touches) / pinch.d0, mx, my);
+    }
+  }, { passive:false });
+  sc.addEventListener("touchend", (e)=>{
+    if(pinch && e.touches.length < 2){ pinch = null; treePinchEnd(); }
+  }, { passive:true });
+})();
 
 /* ============================================================
    VUE ÉNERGIE — générateurs de puissance
@@ -4265,6 +4744,7 @@ document.getElementById("tabs").addEventListener("click",(e)=>{
   const lb = btn.querySelector(".tab-lb");
   document.getElementById("ios-title").textContent = lb ? lb.textContent : btn.textContent;
   if(isIosLayout()) window.scrollTo({ top:0, behavior:"instant" });
+  if(btn.dataset.view!=="tree" && window.closeTreeFullscreen) window.closeTreeFullscreen();
   if(btn.dataset.view==="tree") renderTreeView();
   if(btn.dataset.view==="history") renderHistoryView();
 });
@@ -4344,16 +4824,6 @@ function isIosLayout(){ return document.documentElement.classList.contains("ios"
     if(dy > 80) closeSheet();
   });
 
-  // Arbre : pincement à deux doigts pour zoomer
-  const sc = document.getElementById("tree-scroll");
-  let d0 = 0, z0 = 1;
-  const dist = (t)=> Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
-  sc.addEventListener("touchstart", (e)=>{ if(e.touches.length===2){ d0 = dist(e.touches); z0 = treeZoom; } }, { passive:true });
-  sc.addEventListener("touchmove", (e)=>{
-    if(e.touches.length===2 && d0 > 0){ e.preventDefault(); setTreeZoom(z0 * dist(e.touches) / d0); }
-  }, { passive:false });
-  sc.addEventListener("touchend", (e)=>{ if(e.touches.length < 2) d0 = 0; }, { passive:true });
-
   // Sur écran tactile, le filtre « .sav » masque parfois le fichier dans le sélecteur
   // (extension inconnue du téléphone) : on l'enlève, l'extension est de toute façon vérifiée à la lecture.
   if(window.matchMedia && window.matchMedia("(pointer: coarse)").matches){
@@ -4372,6 +4842,12 @@ function currentView(){
   const v = document.querySelector("main .view.active");
   return v ? v.id.replace(/^view-/,"") : "calc";
 }
+(function footerCounts(){
+  const el = document.getElementById("footer-data"); if(!el) return;
+  let n = 0, alt = 0;
+  for(const it of Object.values(ITEMS)) for(const r of (it.recipes||[])){ n++; if(r.alt) alt++; }
+  el.textContent = `Données recoupées avec les données officielles du jeu (1.0+) : ${n} recettes dont ${alt} alternatives, ${Object.keys(ITEMS).length} pièces et ressources, générateurs (charbon, carburant, nucléaire, biomasse).`;
+})();
 (function initSplash(){
   const el = document.getElementById("splash");
   if(!el || !document.documentElement.classList.contains("show-splash")) return;
@@ -4481,7 +4957,7 @@ function currentView(){
 
   function inHorizontalScroller(el){
     while(el && el !== document.body){
-      if(el.id === "tree-scroll") return true;
+      if(el.id === "tree-scroll" && treeState.mode !== "list") return true;
       const cs = getComputedStyle(el);
       if(/(auto|scroll)/.test(cs.overflowX) && el.scrollWidth > el.clientWidth + 2) return true;
       el = el.parentElement;
@@ -4494,6 +4970,7 @@ function currentView(){
     if(!isIosLayout() || e.touches.length !== 1) return;
     const t = e.target;
     if(!document.getElementById("more-sheet").hidden) return;
+    if(document.documentElement.classList.contains("tree-fullscreen")) return;
     if(t.closest("nav.tabs, header.top, .sheet, input, select, textarea, .combo-list, .consent-banner")) return;
     if(inHorizontalScroller(t)) return;
     const view = document.querySelector("main .view.active");
