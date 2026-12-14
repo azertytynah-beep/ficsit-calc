@@ -22,12 +22,19 @@
     document.documentElement.classList.toggle("ios", on);
   }
   apply();
+  // Animation de lancement : seulement quand le site est ouvert comme une appli installée
+  // (écran d'accueil), une fois par lancement. ?splash=1 permet de la voir dans un navigateur.
+  try{
+    var standalone = (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) || navigator.standalone === true;
+    var want = /[?&]splash=1/.test(location.search) || (standalone && !sessionStorage.getItem("fc-splash"));
+    if(want){ document.documentElement.classList.add("show-splash"); sessionStorage.setItem("fc-splash","1"); }
+  }catch(e){}
   if(mq && forced === null){
     if(mq.addEventListener) mq.addEventListener("change", apply); else if(mq.addListener) mq.addListener(apply);
   }
 })();
 /* Application installable (PWA) : seulement quand le site est servi par un hébergement
-   (http/https) avec ses fichiers manifest.webmanifest, sw.js et  à côté.
+   (http/https) avec ses fichiers manifest.webmanifest, sw.js et icons/ à côté.
    Ouvert en fichier local (file://), rien n'est chargé : le fichier seul marche comme avant. */
 (function(){
   if(!/^https?:$/.test(location.protocol)) return;
@@ -89,6 +96,9 @@
   --fam-electronics:#63D07A;
   --fam-nuclear:   #7BE05B;
   --fam-special:   #F0A631;
+  --fam-bio:       #A8C256;
+  --fam-equipment: #E5736A;
+  --fam-quantum:   #7F8CFF;
 }
 
 *{ box-sizing:border-box; }
@@ -725,6 +735,62 @@ kbd{
 .opt-reco-txt b{ color:var(--text); }
 .stat-card.success .v{ color:var(--success); }
 
+/* ---------- Écran de lancement animé ---------- */
+#splash{ display:none; }
+html.show-splash #splash{
+  display:flex; position:fixed; inset:0; z-index:500; background:#06080C;
+  flex-direction:column; align-items:center; justify-content:center; gap:0;
+  font-family:-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+html.show-splash body{ overflow:hidden; }
+.sp-tile{
+  position:relative; width:min(60vw, 330px); aspect-ratio:1; overflow:hidden;
+  background:
+    radial-gradient(70% 70% at 95% 95%, rgba(29,90,99,.85), transparent 70%),
+    radial-gradient(80% 80% at 20% 10%, #5a3a10, #121822 55%, #06080C);
+  animation:sp-tile 1.05s cubic-bezier(.5,0,.15,1) .15s both;
+}
+@keyframes sp-tile{
+  0%  { transform:scale(1); border-radius:0; }
+  55% { transform:scale(.46); border-radius:24%; box-shadow:0 0 0 rgba(240,166,49,0); }
+  75% { transform:scale(.5); border-radius:24%; box-shadow:0 0 50px rgba(240,166,49,.35); }
+  100%{ transform:scale(.48); border-radius:24%; box-shadow:0 0 34px rgba(240,166,49,.22); }
+}
+.sp-hex{ position:absolute; inset:18%; width:64%; height:64%; overflow:visible; }
+.sp-hex-fill{ fill:#171009; }
+.sp-hex-line{ fill:none; stroke:#F0A631; stroke-width:2.2; stroke-linejoin:round;
+  stroke-dasharray:100; stroke-dashoffset:0; animation:sp-draw .9s ease-in-out .3s both; }
+@keyframes sp-draw{ 0%{ stroke-dashoffset:0; } 45%{ stroke-dashoffset:100; } 100%{ stroke-dashoffset:0; filter:drop-shadow(0 0 2px #F0A631); } }
+.sp-spokes path{ stroke:#F0A631; stroke-width:1; opacity:.35; fill:none; }
+.sp-spokes{ transform-origin:20px 20px; animation:sp-spin 1.1s cubic-bezier(.6,0,.2,1) .2s both; }
+@keyframes sp-spin{ from{ transform:rotate(0); } to{ transform:rotate(120deg); } }
+.sp-core{ fill:#F0A631; transform-origin:20px 20px; animation:sp-core .9s cubic-bezier(.3,1.6,.5,1) .55s both; }
+@keyframes sp-core{ 0%{ transform:scale(1); } 40%{ transform:scale(.4); } 75%{ transform:scale(1.35); } 100%{ transform:scale(1); } }
+.sp-glint{ position:absolute; inset:-40%; background:linear-gradient(115deg, transparent 42%, rgba(255,255,255,.22) 50%, transparent 58%);
+  transform:translateX(-70%); animation:sp-glint .8s ease-out .95s both; }
+@keyframes sp-glint{ to{ transform:translateX(70%); } }
+.sp-word{ margin-top:-4vh; font:800 30px/1 var(--f-display, sans-serif); letter-spacing:.04em; color:#E9EDF3;
+  animation:sp-rise .55s cubic-bezier(.2,.9,.3,1) .75s both; }
+.sp-word em{ font-style:normal; color:#F0A631; }
+.sp-sub{ margin-top:8px; font-size:13px; letter-spacing:.08em; text-transform:uppercase; color:rgba(233,237,243,.5);
+  animation:sp-rise .55s cubic-bezier(.2,.9,.3,1) .9s both; }
+@keyframes sp-rise{ from{ opacity:0; transform:translateY(14px); } to{ opacity:1; transform:none; } }
+html.show-splash #splash.sp-out{ animation:sp-out .42s cubic-bezier(.4,0,.2,1) both; pointer-events:none; }
+@keyframes sp-out{ to{ opacity:0; transform:scale(1.08); filter:blur(6px); } }
+@media (prefers-reduced-motion: reduce){
+  .sp-tile{ animation:none; transform:scale(.48); border-radius:24%; }
+  .sp-hex-line, .sp-spokes, .sp-core, .sp-glint, .sp-word, .sp-sub{ animation:none; }
+  .sp-glint{ display:none; }
+}
+
+/* Icônes des pièces (dessins originaux) */
+.item-ic{ display:inline-block; vertical-align:middle; flex:none; overflow:visible; }
+.swatch-ic{ display:inline-flex; margin-right:8px; vertical-align:middle; }
+.in-item .item-ic, .alt-group-nm .item-ic, .rc-it .item-ic{ margin-right:5px; vertical-align:-3px; }
+.rc-it{ white-space:nowrap; }
+.tn-ic{ display:inline-flex; margin-right:6px; vertical-align:middle; }
+.items-table td.nm .item-ic{ margin-right:8px; }
+
 /* ============================================================
    VERSION TÉLÉPHONE — style iOS 26 « Liquid Glass »
    Tout est rangé sous html.ios (classe posée par le script du <head>) :
@@ -833,10 +899,32 @@ html.ios nav.tabs button{
 html.ios nav.tabs button[data-more]{ display:none; }
 html.ios nav.tabs .tab-more{ display:flex; }
 html.ios nav.tabs button.active,
-html.ios nav.tabs .tab-more.more-active{
-  color:var(--accent); background:rgba(255,255,255,.14);
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.22), inset 0 0 0 .5px rgba(255,255,255,.08);
+html.ios nav.tabs .tab-more.more-active{ color:var(--accent); }
+/* « Loupe » de sélection en verre : elle glisse d'un onglet à l'autre, suit le doigt quand on
+   fait glisser la barre, et grossit légèrement pendant le geste (comme la barre d'iOS 26). */
+.tab-lens{ display:none; }
+html.ios .tab-lens{
+  display:block; position:absolute; z-index:0; top:6px; bottom:6px; left:0; width:60px;
+  border-radius:999px; pointer-events:none;
+  background:rgba(255,255,255,.14);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.28), inset 0 0 0 .5px rgba(255,255,255,.10), 0 4px 14px rgba(0,0,0,.25);
+  transition:transform .42s cubic-bezier(.3,1.4,.5,1), width .42s cubic-bezier(.3,1.4,.5,1), background .2s ease;
+  will-change:transform;
 }
+html.ios nav.tabs.dragging .tab-lens{
+  transition:none; background:rgba(255,255,255,.22);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.4), 0 0 0 .5px rgba(255,255,255,.25), 0 8px 22px rgba(0,0,0,.35);
+}
+html.ios nav.tabs.dragging button.drag-over{ color:var(--accent); }
+html.ios nav.tabs.dragging button:active{ transform:none; }
+/* Changement d'onglet par balayage : la page suit le doigt, puis la nouvelle glisse en place */
+html.ios main .view.active.swiping{ transition:none; }
+html.ios main .view.active.swipe-back{ transition:transform .25s ease, opacity .25s ease; transform:none !important; opacity:1 !important; }
+@keyframes ios-in-from-right{ from{ transform:translateX(38%); opacity:0; } to{ transform:none; opacity:1; } }
+@keyframes ios-in-from-left{ from{ transform:translateX(-38%); opacity:0; } to{ transform:none; opacity:1; } }
+html.ios main .view.active.enter-right{ animation:ios-in-from-right .32s cubic-bezier(.2,.9,.3,1) both; }
+html.ios main .view.active.enter-left{ animation:ios-in-from-left .32s cubic-bezier(.2,.9,.3,1) both; }
+html.ios main{ overflow-x:clip; }
 html.ios nav.tabs button:active{ transform:scale(.9); }
 html.ios .tab-ic{ display:block; width:25px; height:25px; }
 html.ios .tab-ic svg, html.ios .sr-ic svg{
@@ -1026,6 +1114,20 @@ html.ios .history-item .hi-del{ border-radius:12px; width:38px; height:38px; }
 html.ios .gen-link-btn{ border-radius:14px; font-family:var(--f-body); font-size:14px; padding:11px 16px; }
 html.ios #items-root{ overflow-x:auto; -webkit-overflow-scrolling:touch; }
 html.ios .items-table th{ font:600 12px var(--f-body); letter-spacing:0; text-transform:none; }
+/* Téléphone : chaque pièce devient une fiche (nom + catégorie, puis ses recettes en dessous) */
+html.ios .items-table, html.ios .items-table tbody{ display:block; }
+html.ios .items-table thead{ display:none; }
+html.ios .items-table tr{
+  display:grid; grid-template-columns:1fr auto; gap:6px 10px; align-items:center;
+  padding:12px 14px; margin-bottom:8px; border-radius:18px;
+  background:rgba(255,255,255,.05); border:.5px solid rgba(255,255,255,.10);
+}
+html.ios .items-table td{ display:block; padding:0; border:0; }
+html.ios .items-table td.nm{ font-size:15.5px; font-weight:600; }
+html.ios .items-table td:nth-child(3){ grid-column:1 / -1; }
+html.ios .items-table .recipe-cell{ font-size:13px; line-height:1.55; }
+html.ios .items-table .rc-it{ white-space:normal; }
+html.ios #items-root{ overflow-x:visible; }
 html.ios .opt-weight-toggle{ border-top:.5px solid rgba(255,255,255,.10); }
 html.ios .opt-weight-grid{ grid-template-columns:1fr; }
 html.ios .alt-grid{ grid-template-columns:1fr; }
@@ -1058,6 +1160,21 @@ html.ios .consent-banner .consent-actions button{ flex:1; }
 </style>
 </head>
 <body>
+<!-- Écran de lancement animé (appli installée uniquement) : il reprend l'écran affiché par
+     le téléphone (l'icône sur fond sombre), puis l'anime avant de révéler l'appli. -->
+<div id="splash" aria-hidden="true">
+  <div class="sp-tile">
+    <svg class="sp-hex" viewBox="0 0 40 40">
+      <path class="sp-hex-fill" d="M20 3 L35 11 V29 L20 37 L5 29 V11 Z"/>
+      <g class="sp-spokes"><path d="M20 3 V37 M5 11 L35 29 M35 11 L5 29"/></g>
+      <path class="sp-hex-line" d="M20 3 L35 11 V29 L20 37 L5 29 V11 Z"/>
+      <circle class="sp-core" cx="20" cy="20" r="5.5"/>
+    </svg>
+    <span class="sp-glint"></span>
+  </div>
+  <div class="sp-word">FICSIT<em>//</em>CALC</div>
+  <div class="sp-sub">Calculateur de production</div>
+</div>
 
 <header class="top">
   <div class="top-inner">
@@ -1076,6 +1193,7 @@ html.ios .consent-banner .consent-actions button{ flex:1; }
     </div>
     <div class="ios-title" id="ios-title" aria-hidden="true"></div>
     <nav class="tabs" id="tabs" aria-label="Sections">
+      <span class="tab-lens" id="tab-lens" aria-hidden="true"></span>
       <button class="active" data-view="calc"><span class="tab-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="4.5" y="3" width="15" height="18" rx="3.5"/><path d="M8 7.5h8M8.5 12h.01M12 12h.01M15.5 12h.01M8.5 16h.01M12 16h.01M15.5 16h.01"/></svg></span><span class="tab-lb">Calculateur</span></button>
       <button data-view="optimizer"><span class="tab-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3.5l1.9 4.6 4.6 1.9-4.6 1.9L12 16.5l-1.9-4.6L5.5 10l4.6-1.9z"/><path d="M18.5 15l.8 1.9 1.9.8-1.9.8-.8 1.9-.8-1.9-1.9-.8 1.9-.8z"/></svg></span><span class="tab-lb">Optimiseur</span></button>
       <button data-view="tree"><span class="tab-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="5" rx="1.5"/><rect x="3" y="16" width="6" height="5" rx="1.5"/><rect x="15" y="16" width="6" height="5" rx="1.5"/><path d="M12 8v4M6 16v-2a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v2"/></svg></span><span class="tab-lb">Arbre</span></button>
@@ -1349,7 +1467,9 @@ const BUILDINGS = {
   miner3:         { name:"Foreuse Mk.3",          power:30, role:"Foreuse la plus rapide — débit quadruplé par rapport à la Mk.1." },
   water_extractor:{ name:"Pompe à eau",           power:20, role:"Pompe de l'eau en continu depuis une étendue d'eau." },
   oil_extractor:  { name:"Puits de pétrole",       power:40, role:"Extrait le pétrole brut d'un gisement." },
-  particle_accelerator: { name:"Accélérateur de particules", power:500, role:"Bâtiment de fin de partie pour les recettes du Plutonium (250-750 MW selon la cadence, 500 MW en moyenne)." },
+  particle_accelerator: { name:"Accélérateur de particules", power:500, role:"Bâtiment de fin de partie pour les recettes du Plutonium, des Diamants et de la matière noire (puissance variable : 500 MW en moyenne, jusqu'à 1 000 MW selon la recette)." },
+  converter:      { name:"Convertisseur",           power:250, role:"Palier 9 : convertit un minerai en un autre grâce à l'É.M.E. réanimée, et produit lingots de ficsite, cristaux temporels et matière photonique (100-400 MW, 250 MW en moyenne)." },
+  quantum_encoder:{ name:"Encodeur quantique",      power:1000, role:"Palier 9 : fabrique les composants quantiques (oscillateur de superposition, processeur neuro-quantique…) en rejetant des résidus de matière noire (0-2 000 MW, 1 000 MW en moyenne)." },
 };
 
 // ============================================================
@@ -1375,6 +1495,7 @@ const GENERATORS = {
       { id:"turbofuel", amount:7.5 },
       { id:"rocket_fuel", amount:4.166667 },
       { id:"ionized_fuel", amount:3 },
+      { id:"liquid_biofuel", amount:20 },
     ]
   },
   nuclear: {
@@ -1383,6 +1504,19 @@ const GENERATORS = {
     fuels:[
       { id:"uranium_fuel_rod", amount:0.2, waste:{ id:"uranium_waste", amount:10 } },
       { id:"plutonium_fuel_rod", amount:0.1, waste:{ id:"plutonium_waste", amount:1 } },
+      { id:"ficsonium_fuel_rod", amount:1 },
+    ]
+  },
+  biomass: {
+    name:"Brûleur à biomasse", power:30,
+    coolant:null,
+    fuels:[
+      { id:"biomass", amount:10 },
+      { id:"solid_biofuel", amount:4 },
+      { id:"packaged_liquid_biofuel", amount:2.4 },
+      { id:"wood", amount:18 },
+      { id:"mycelia", amount:90 },
+      { id:"leaves", amount:120 },
     ]
   }
 };
@@ -1399,7 +1533,7 @@ const ITEMS = {
   sulfur:        { name:"Soufre",              category:"raw", fam:"oil" },
   bauxite:       { name:"Bauxite",             category:"raw", fam:"aluminum" },
   uranium:       { name:"Uranium",             category:"raw", fam:"nuclear" },
-  sam:           { name:"Matière SAM",         category:"raw", fam:"special" },
+  sam:           { name:"Minerai d'É.M.E. (SAM)", category:"raw", fam:"quantum" },
   crude_oil:     { name:"Pétrole brut",        category:"raw", fam:"oil", fluid:true },
   water:         { name:"Eau",                 category:"raw", fam:"oil", fluid:true },
   nitrogen_gas:  { name:"Azote gazeux",        category:"raw", fam:"nuclear", fluid:true },
@@ -1808,7 +1942,7 @@ const ITEMS = {
     { id:"exchanger", name:"Échangeur thermique", alt:true, cls:"Recipe_Alternate_HeatSink_1_C", building:"assembler", inputs:[["aluminum_casing",30],["rubber",30]], outputs:[["heat_sink",10]] },
   ]},
 
-  cooling_system: { name:"Système de refroidissement", category:"part", fam:"aluminum", fluid:true, recipes:[
+  cooling_system: { name:"Système de refroidissement", category:"part", fam:"aluminum", recipes:[
     { id:"standard", name:"Standard", building:"blender", inputs:[["heat_sink",12],["rubber",12],["water",30],["nitrogen_gas",150]], outputs:[["cooling_system",6]] },
     { id:"device", name:"Refroidisseur", alt:true, cls:"Recipe_Alternate_CoolingDevice_C", building:"blender", inputs:[["heat_sink",10],["motor",2.5],["nitrogen_gas",60]], outputs:[["cooling_system",5]] },
   ]},
@@ -1818,6 +1952,194 @@ const ITEMS = {
     { id:"electric", name:"Turbomoteur électrique", alt:true, cls:"Recipe_Alternate_TurboMotor_1_C", building:"manufacturer", inputs:[["motor",6.5625],["radio_control_unit",8.4375],["electromagnetic_control_rod",4.6875],["rotor",6.5625]], outputs:[["turbo_motor",2.8125]] },
   ]},
 };
+
+/* ============================================================
+   AJOUT v26 — TOUTES LES RECETTES MANQUANTES DU JEU (1.0+)
+   Générées automatiquement depuis les données officielles (SatisfactoryTools,
+   branche dev) : quantité = montant × 60 / durée du cycle. Ne pas retoucher à la main
+   les nombres : régénérer. `power` = puissance moyenne pour les machines à
+   consommation variable (Convertisseur, Encodeur quantique, Accélérateur…).
+   Les recettes posées sur une ressource brute (conversion de minerai, dépacking d'eau
+   ou de pétrole) sont affichées dans la base mais ignorées par les calculs : une
+   ressource brute reste toujours « extraite ».
+   ============================================================ */
+const NEW_ITEMS_V26 = {
+  portable_miner: { name:"Foreuse portable", category:"part", fam:"equipment" },
+  alien_dna_capsule: { name:"Capsule ADN alien", category:"part", fam:"bio" },
+  alien_power_matrix: { name:"Matrice d'énergie alien", category:"part", fam:"quantum" },
+  alien_protein: { name:"Protéine alien", category:"part", fam:"bio" },
+  solid_biofuel: { name:"Biocarburant solide", category:"part", fam:"bio" },
+  turbo_rifle_ammo: { name:"Munitions de fusil turbo", category:"part", fam:"equipment" },
+  homing_rifle_ammo: { name:"Munitions de fusil à tête chercheuse", category:"part", fam:"equipment" },
+  rifle_ammo: { name:"Munitions de fusil", category:"part", fam:"equipment" },
+  copper_powder: { name:"Poudre de cuivre", category:"part", fam:"copper" },
+  blue_power_slug: { name:"Limace d'énergie bleue", category:"advanced", fam:"special" },
+  yellow_power_slug: { name:"Limace d'énergie jaune", category:"advanced", fam:"special" },
+  purple_power_slug: { name:"Limace d'énergie violette", category:"advanced", fam:"special" },
+  dark_matter_residue: { name:"Résidus de matière noire", category:"part", fam:"quantum", fluid:true },
+  dark_matter_crystal: { name:"Cristal de matière noire", category:"part", fam:"quantum" },
+  diamonds: { name:"Diamants", category:"part", fam:"quantum" },
+  dissolved_silica: { name:"Silice dissoute", category:"part", fam:"quartz", fluid:true },
+  fabric: { name:"Tissu", category:"part", fam:"bio" },
+  ficsite_ingot: { name:"Lingot de ficsite", category:"part", fam:"quantum" },
+  ficsite_trigon: { name:"Trigon en ficsite", category:"part", fam:"quantum" },
+  ficsonium_fuel_rod: { name:"Barre de ficsonium", category:"part", fam:"nuclear" },
+  ficsonium: { name:"Ficsonium", category:"part", fam:"nuclear" },
+  gas_filter: { name:"Filtre à gaz", category:"part", fam:"equipment" },
+  biomass: { name:"Biomasse", category:"part", fam:"bio" },
+  smokeless_powder: { name:"Poudre sans fumée", category:"part", fam:"equipment" },
+  black_powder: { name:"Poudre noire", category:"part", fam:"equipment" },
+  hatcher_remains: { name:"Restes de couveur", category:"advanced", fam:"bio" },
+  iodine_filter: { name:"Filtre infusé à l'iode", category:"part", fam:"equipment" },
+  hog_remains: { name:"Restes de cochon", category:"advanced", fam:"bio" },
+  leaves: { name:"Feuilles", category:"advanced", fam:"bio" },
+  liquid_biofuel: { name:"Biocarburant liquide", category:"part", fam:"bio", fluid:true },
+  fused_modular_frame: { name:"Châssis modulaire fusionné", category:"part", fam:"aluminum" },
+  mycelia: { name:"Mycélium", category:"advanced", fam:"bio" },
+  cluster_nobelisk: { name:"Nobélisque à fragmentation", category:"part", fam:"equipment" },
+  nobelisk: { name:"Nobélisque", category:"part", fam:"equipment" },
+  gas_nobelisk: { name:"Nobélisque à gaz", category:"part", fam:"equipment" },
+  nuke_nobelisk: { name:"Nobélisque nucléaire", category:"part", fam:"equipment" },
+  pulse_nobelisk: { name:"Nobélisque à impulsion", category:"part", fam:"equipment" },
+  packaged_liquid_biofuel: { name:"Biocarburant liquide conditionné", category:"part", fam:"bio" },
+  pressure_conversion_cube: { name:"Cube de conversion de pression", category:"part", fam:"aluminum" },
+  excited_photonic_matter: { name:"Matière photonique agitée", category:"part", fam:"quantum", fluid:true },
+  superposition_oscillator: { name:"Oscillateur de superposition", category:"part", fam:"quantum" },
+  explosive_rebar: { name:"Barre d'armature explosive", category:"part", fam:"equipment" },
+  shatter_rebar: { name:"Barre d'armature à fragmentation", category:"part", fam:"equipment" },
+  stun_rebar: { name:"Barre d'armature étourdissante", category:"part", fam:"equipment" },
+  sam_fluctuator: { name:"Fluctuateur d'É.M.E.", category:"part", fam:"quantum" },
+  reanimated_sam: { name:"É.M.E. réanimée", category:"part", fam:"quantum" },
+  singularity_cell: { name:"Cellule de singularité", category:"part", fam:"quantum" },
+  biochemical_sculptor: { name:"Sculptrice biochimique", category:"part", fam:"special" },
+  ballistic_warp_drive: { name:"Propulseur de distorsion balistique", category:"part", fam:"special" },
+  ai_expansion_server: { name:"Serveur d'expansion d'I.A.", category:"part", fam:"special" },
+  thermal_propulsion_rocket: { name:"Fusée à propulsion thermique", category:"part", fam:"special" },
+  nuclear_pasta: { name:"Pâte nucléaire", category:"part", fam:"nuclear" },
+  iron_rebar: { name:"Barre d'armature en fer", category:"part", fam:"equipment" },
+  spitter_remains: { name:"Restes de cracheur", category:"advanced", fam:"bio" },
+  stinger_remains: { name:"Restes de piqueur", category:"advanced", fam:"bio" },
+  neural_quantum_processor: { name:"Processeur neuro-quantique", category:"part", fam:"quantum" },
+  time_crystal: { name:"Cristal temporel", category:"part", fam:"quantum" },
+  wood: { name:"Bois", category:"advanced", fam:"bio" },
+};
+const NEW_RECIPES_V26 = [
+  ["rocket_fuel", { id:"unpackage_rocket_fuel", name:"Carburant fusée non conditionné", cls:"Recipe_UnpackageRocketFuel_C", building:"packager", inputs:[["packaged_rocket_fuel",60]], outputs:[["rocket_fuel",120],["empty_fluid_tank",60]] }],
+  ["ionized_fuel", { id:"unpackage_ionized_fuel", name:"Carburant ionisé non conditionné", cls:"Recipe_UnpackageIonizedFuel_C", building:"packager", inputs:[["packaged_ionized_fuel",40]], outputs:[["ionized_fuel",80],["empty_fluid_tank",40]] }],
+  ["ionized_fuel", { id:"ionized_fuel_dark", name:"Carburant ionisé à la matière noire", alt:true, cls:"Recipe_Alternate_IonizedFuel_Dark_C", building:"converter", inputs:[["packaged_rocket_fuel",240],["dark_matter_crystal",80]], outputs:[["ionized_fuel",200],["compacted_coal",40]] }],
+  ["dark_matter_residue", { id:"standard", name:"Standard", cls:"Recipe_DarkEnergy_C", building:"converter", inputs:[["reanimated_sam",50]], outputs:[["dark_matter_residue",100]] }],
+  ["excited_photonic_matter", { id:"standard", name:"Standard", cls:"Recipe_QuantumEnergy_C", building:"converter", inputs:[], outputs:[["excited_photonic_matter",200]] }],
+  ["dark_matter_crystal", { id:"standard", name:"Standard", cls:"Recipe_DarkMatter_C", building:"particle_accelerator", power:1000, inputs:[["diamonds",30],["dark_matter_residue",150]], outputs:[["dark_matter_crystal",30]] }],
+  ["dark_matter_crystal", { id:"dark_matter_crystallization", name:"Matière noire cristallisée", alt:true, cls:"Recipe_Alternate_DarkMatter_Crystallization_C", building:"particle_accelerator", power:1000, inputs:[["dark_matter_residue",200]], outputs:[["dark_matter_crystal",20]] }],
+  ["dark_matter_crystal", { id:"dark_matter_trap", name:"Piège à matière noire", alt:true, cls:"Recipe_Alternate_DarkMatter_Trap_C", building:"particle_accelerator", power:1000, inputs:[["time_crystal",30],["dark_matter_residue",150]], outputs:[["dark_matter_crystal",60]] }],
+  ["superposition_oscillator", { id:"standard", name:"Standard", cls:"Recipe_SuperpositionOscillator_C", building:"quantum_encoder", inputs:[["dark_matter_crystal",30],["crystal_oscillator",5],["alclad_aluminum_sheet",45],["excited_photonic_matter",125]], outputs:[["superposition_oscillator",5],["dark_matter_residue",125]] }],
+  ["neural_quantum_processor", { id:"standard", name:"Standard", cls:"Recipe_TemporalProcessor_C", building:"quantum_encoder", inputs:[["time_crystal",15],["supercomputer",3],["ficsite_trigon",45],["excited_photonic_matter",75]], outputs:[["neural_quantum_processor",3],["dark_matter_residue",75]] }],
+  ["ai_expansion_server", { id:"standard", name:"Standard", cls:"Recipe_SpaceElevatorPart_12_C", building:"quantum_encoder", inputs:[["magnetic_field_generator",4],["neural_quantum_processor",4],["superposition_oscillator",4],["excited_photonic_matter",100]], outputs:[["ai_expansion_server",4],["dark_matter_residue",100]] }],
+  ["diamonds", { id:"standard", name:"Standard", cls:"Recipe_Diamond_C", building:"particle_accelerator", inputs:[["coal",600]], outputs:[["diamonds",30]] }],
+  ["diamonds", { id:"diamond_cloudy", name:"Diamants laiteux", alt:true, cls:"Recipe_Alternate_Diamond_Cloudy_C", building:"particle_accelerator", inputs:[["coal",240],["limestone",480]], outputs:[["diamonds",20]] }],
+  ["diamonds", { id:"diamond_oil_based", name:"Diamants à base de pétrole", alt:true, cls:"Recipe_Alternate_Diamond_OilBased_C", building:"particle_accelerator", inputs:[["crude_oil",200]], outputs:[["diamonds",40]] }],
+  ["diamonds", { id:"diamond_petroleum", name:"Diamants de pétrole", alt:true, cls:"Recipe_Alternate_Diamond_Petroleum_C", building:"particle_accelerator", inputs:[["petroleum_coke",720]], outputs:[["diamonds",30]] }],
+  ["diamonds", { id:"diamond_pink", name:"Diamants roses", alt:true, cls:"Recipe_Alternate_Diamond_Pink_C", building:"converter", inputs:[["coal",120],["quartz_crystal",45]], outputs:[["diamonds",15]] }],
+  ["diamonds", { id:"diamond_turbo", name:"Diamants turbo", alt:true, cls:"Recipe_Alternate_Diamond_Turbo_C", building:"particle_accelerator", inputs:[["coal",600],["packaged_turbofuel",40]], outputs:[["diamonds",60]] }],
+  ["sam_fluctuator", { id:"standard", name:"Standard", cls:"Recipe_SAMFluctuator_C", building:"manufacturer", inputs:[["reanimated_sam",60],["wire",50],["steel_pipe",30]], outputs:[["sam_fluctuator",10]] }],
+  ["ficsite_trigon", { id:"standard", name:"Standard", cls:"Recipe_FicsiteMesh_C", building:"constructor", inputs:[["ficsite_ingot",10]], outputs:[["ficsite_trigon",30]] }],
+  ["ficsite_ingot", { id:"standard", name:"Lingot de ficsite (aluminium)", cls:"Recipe_FicsiteIngot_AL_C", building:"converter", inputs:[["reanimated_sam",60],["aluminum_ingot",120]], outputs:[["ficsite_ingot",30]] }],
+  ["ficsite_ingot", { id:"ficsite_ingot_cat", name:"Lingot de ficsite (caterium)", cls:"Recipe_FicsiteIngot_CAT_C", building:"converter", inputs:[["reanimated_sam",45],["caterium_ingot",60]], outputs:[["ficsite_ingot",15]] }],
+  ["ficsite_ingot", { id:"ficsite_ingot_iron", name:"Lingot de ficsite (fer)", cls:"Recipe_FicsiteIngot_Iron_C", building:"converter", inputs:[["reanimated_sam",40],["iron_ingot",240]], outputs:[["ficsite_ingot",10]] }],
+  ["time_crystal", { id:"standard", name:"Standard", cls:"Recipe_TimeCrystal_C", building:"converter", inputs:[["diamonds",12]], outputs:[["time_crystal",6]] }],
+  ["reanimated_sam", { id:"standard", name:"Standard", cls:"Recipe_IngotSAM_C", building:"constructor", inputs:[["sam",120]], outputs:[["reanimated_sam",30]] }],
+  ["biochemical_sculptor", { id:"standard", name:"Standard", cls:"Recipe_SpaceElevatorPart_10_C", building:"blender", power:1000, inputs:[["assembly_director_system",0.5],["ficsite_trigon",40],["water",10]], outputs:[["biochemical_sculptor",2]] }],
+  ["bauxite", { id:"standard", name:"Bauxite (caterium)", cls:"Recipe_Bauxite_Caterium_C", building:"converter", inputs:[["reanimated_sam",10],["caterium_ore",150]], outputs:[["bauxite",120]] }],
+  ["bauxite", { id:"bauxite_copper", name:"Bauxite (cuivre)", cls:"Recipe_Bauxite_Copper_C", building:"converter", inputs:[["reanimated_sam",10],["copper_ore",180]], outputs:[["bauxite",120]] }],
+  ["caterium_ore", { id:"standard", name:"Minerai de Caterium (cuivre)", cls:"Recipe_Caterium_Copper_C", building:"converter", inputs:[["reanimated_sam",10],["copper_ore",150]], outputs:[["caterium_ore",120]] }],
+  ["caterium_ore", { id:"caterium_quartz", name:"Minerai de Caterium (quartz)", cls:"Recipe_Caterium_Quartz_C", building:"converter", inputs:[["reanimated_sam",10],["raw_quartz",120]], outputs:[["caterium_ore",120]] }],
+  ["coal", { id:"standard", name:"Charbon (fer)", cls:"Recipe_Coal_Iron_C", building:"converter", inputs:[["reanimated_sam",10],["iron_ore",180]], outputs:[["coal",120]] }],
+  ["coal", { id:"coal_limestone", name:"Charbon (calcaire)", cls:"Recipe_Coal_Limestone_C", building:"converter", inputs:[["reanimated_sam",10],["limestone",360]], outputs:[["coal",120]] }],
+  ["coal", { id:"coal_1", name:"Charbon de bois", alt:true, cls:"Recipe_Alternate_Coal_1_C", building:"constructor", inputs:[["wood",15]], outputs:[["coal",150]] }],
+  ["coal", { id:"coal_2", name:"Charbon de biomasse", alt:true, cls:"Recipe_Alternate_Coal_2_C", building:"constructor", inputs:[["biomass",37.5]], outputs:[["coal",45]] }],
+  ["copper_ore", { id:"standard", name:"Minerai de cuivre (quartz)", cls:"Recipe_Copper_Quartz_C", building:"converter", inputs:[["reanimated_sam",10],["raw_quartz",100]], outputs:[["copper_ore",120]] }],
+  ["copper_ore", { id:"copper_sulfur", name:"Minerai de cuivre (soufre)", cls:"Recipe_Copper_Sulfur_C", building:"converter", inputs:[["reanimated_sam",10],["sulfur",120]], outputs:[["copper_ore",120]] }],
+  ["iron_ore", { id:"standard", name:"Minerai de fer (calcaire)", cls:"Recipe_Iron_Limestone_C", building:"converter", inputs:[["reanimated_sam",10],["limestone",240]], outputs:[["iron_ore",120]] }],
+  ["limestone", { id:"standard", name:"Calcaire (soufre)", cls:"Recipe_Limestone_Sulfur_C", building:"converter", inputs:[["reanimated_sam",10],["sulfur",20]], outputs:[["limestone",120]] }],
+  ["nitrogen_gas", { id:"standard", name:"Azote gazeux (bauxite)", cls:"Recipe_Nitrogen_Bauxite_C", building:"converter", inputs:[["reanimated_sam",10],["bauxite",100]], outputs:[["nitrogen_gas",120]] }],
+  ["nitrogen_gas", { id:"nitrogen_caterium", name:"Azote gazeux (caterium)", cls:"Recipe_Nitrogen_Caterium_C", building:"converter", inputs:[["reanimated_sam",10],["caterium_ore",120]], outputs:[["nitrogen_gas",120]] }],
+  ["nitrogen_gas", { id:"unpackage_nitrogen", name:"Azote gazeux non conditionné", cls:"Recipe_UnpackageNitrogen_C", building:"packager", inputs:[["packaged_nitrogen_gas",60]], outputs:[["nitrogen_gas",240],["empty_fluid_tank",60]] }],
+  ["raw_quartz", { id:"standard", name:"Quartz brut (bauxite)", cls:"Recipe_Quartz_Bauxite_C", building:"converter", inputs:[["reanimated_sam",10],["bauxite",100]], outputs:[["raw_quartz",120]] }],
+  ["raw_quartz", { id:"quartz_coal", name:"Quartz brut (charbon)", cls:"Recipe_Quartz_Coal_C", building:"converter", inputs:[["reanimated_sam",10],["coal",240]], outputs:[["raw_quartz",120]] }],
+  ["sulfur", { id:"standard", name:"Soufre (charbon)", cls:"Recipe_Sulfur_Coal_C", building:"converter", inputs:[["reanimated_sam",10],["coal",200]], outputs:[["sulfur",120]] }],
+  ["sulfur", { id:"sulfur_iron", name:"Soufre (fer)", cls:"Recipe_Sulfur_Iron_C", building:"converter", inputs:[["reanimated_sam",10],["iron_ore",300]], outputs:[["sulfur",120]] }],
+  ["uranium", { id:"standard", name:"Uranium (bauxite)", cls:"Recipe_Uranium_Bauxite_C", building:"converter", inputs:[["reanimated_sam",10],["bauxite",480]], outputs:[["uranium",120]] }],
+  ["turbofuel", { id:"unpackage_turbo_fuel", name:"Turbocarburant non conditionné", cls:"Recipe_UnpackageTurboFuel_C", building:"packager", inputs:[["packaged_turbofuel",20]], outputs:[["turbofuel",20],["empty_canister",20]] }],
+  ["liquid_biofuel", { id:"standard", name:"Standard", cls:"Recipe_LiquidBiofuel_C", building:"refinery", inputs:[["solid_biofuel",90],["water",45]], outputs:[["liquid_biofuel",60]] }],
+  ["liquid_biofuel", { id:"unpackage_bio_fuel", name:"Biocarburant liquide non conditionné", cls:"Recipe_UnpackageBioFuel_C", building:"packager", inputs:[["packaged_liquid_biofuel",60]], outputs:[["liquid_biofuel",60],["empty_canister",60]] }],
+  ["packaged_liquid_biofuel", { id:"standard", name:"Standard", cls:"Recipe_PackagedBiofuel_C", building:"packager", inputs:[["liquid_biofuel",40],["empty_canister",40]], outputs:[["packaged_liquid_biofuel",40]] }],
+  ["crude_oil", { id:"standard", name:"Pétrole non conditionné", cls:"Recipe_UnpackageOil_C", building:"packager", inputs:[["packaged_oil",60]], outputs:[["crude_oil",60],["empty_canister",60]] }],
+  ["heavy_oil_residue", { id:"unpackage_oil_residue", name:"Résidus de pétrole lourd non conditionnés", cls:"Recipe_UnpackageOilResidue_C", building:"packager", inputs:[["packaged_heavy_oil_residue",20]], outputs:[["heavy_oil_residue",20],["empty_canister",20]] }],
+  ["water", { id:"standard", name:"Eau non conditionnée", cls:"Recipe_UnpackageWater_C", building:"packager", inputs:[["packaged_water",120]], outputs:[["water",120],["empty_canister",120]] }],
+  ["alumina_solution", { id:"unpackage_alumina", name:"Solution d'alumine non conditionnée", cls:"Recipe_UnpackageAlumina_C", building:"packager", inputs:[["packaged_alumina_solution",120]], outputs:[["alumina_solution",120],["empty_canister",120]] }],
+  ["turbo_motor", { id:"turbo_pressure_motor", name:"Moteur turbo pressurisé", alt:true, cls:"Recipe_Alternate_TurboPressureMotor_C", building:"manufacturer", inputs:[["motor",7.5],["pressure_conversion_cube",1.875],["packaged_nitrogen_gas",45],["stator",15]], outputs:[["turbo_motor",3.75]] }],
+  ["pressure_conversion_cube", { id:"standard", name:"Standard", cls:"Recipe_PressureConversionCube_C", building:"assembler", inputs:[["fused_modular_frame",1],["radio_control_unit",2]], outputs:[["pressure_conversion_cube",1]] }],
+  ["copper_powder", { id:"standard", name:"Standard", cls:"Recipe_CopperDust_C", building:"constructor", inputs:[["copper_ingot",300]], outputs:[["copper_powder",50]] }],
+  ["nuclear_pasta", { id:"standard", name:"Standard", cls:"Recipe_SpaceElevatorPart_9_C", building:"particle_accelerator", power:1000, inputs:[["copper_powder",100],["pressure_conversion_cube",0.5]], outputs:[["nuclear_pasta",0.5]] }],
+  ["nitric_acid", { id:"unpackage_nitric_acid", name:"Acide nitrique non conditionné", cls:"Recipe_UnpackageNitricAcid_C", building:"packager", inputs:[["packaged_nitric_acid",20]], outputs:[["nitric_acid",20],["empty_fluid_tank",20]] }],
+  ["sulfuric_acid", { id:"unpackage_sulfuric_acid", name:"Acide sulfurique non conditionné", cls:"Recipe_UnpackageSulfuricAcid_C", building:"packager", inputs:[["packaged_sulfuric_acid",60]], outputs:[["sulfuric_acid",60],["empty_canister",60]] }],
+  ["plutonium_fuel_rod", { id:"plutonium_fuel_unit", name:"Unité de combustible au plutonium", alt:true, cls:"Recipe_Alternate_PlutoniumFuelUnit_C", building:"assembler", inputs:[["encased_plutonium_cell",10],["pressure_conversion_cube",0.5]], outputs:[["plutonium_fuel_rod",0.5]] }],
+  ["fused_modular_frame", { id:"standard", name:"Standard", cls:"Recipe_FusedModularFrame_C", building:"blender", inputs:[["heavy_modular_frame",1.5],["aluminum_casing",75],["nitrogen_gas",37.5]], outputs:[["fused_modular_frame",1.5]] }],
+  ["fused_modular_frame", { id:"heat_fused_frame", name:"Châssis thermofusionné", alt:true, cls:"Recipe_Alternate_HeatFusedFrame_C", building:"blender", inputs:[["heavy_modular_frame",3],["aluminum_ingot",150],["nitric_acid",24],["fuel",30]], outputs:[["fused_modular_frame",3]] }],
+  ["portable_miner", { id:"automated_miner", name:"Foreuse automatisée", alt:true, cls:"Recipe_Alternate_AutomatedMiner_C", building:"assembler", inputs:[["steel_pipe",4],["iron_plate",4]], outputs:[["portable_miner",1]] }],
+  ["silica", { id:"silica_distilled", name:"Silice distillée", alt:true, cls:"Recipe_Alternate_Silica_Distilled_C", building:"blender", inputs:[["dissolved_silica",120],["limestone",50],["water",100]], outputs:[["silica",270],["water",80]] }],
+  ["quartz_crystal", { id:"quartz_purified", name:"Purification du quartz", alt:true, cls:"Recipe_Alternate_Quartz_Purified_C", building:"refinery", inputs:[["raw_quartz",120],["nitric_acid",10]], outputs:[["quartz_crystal",75],["dissolved_silica",60]] }],
+  ["thermal_propulsion_rocket", { id:"standard", name:"Standard", cls:"Recipe_SpaceElevatorPart_8_C", building:"manufacturer", inputs:[["modular_engine",2.5],["turbo_motor",1],["cooling_system",3],["fused_modular_frame",1]], outputs:[["thermal_propulsion_rocket",1]] }],
+  ["black_powder", { id:"standard", name:"Standard", cls:"Recipe_Gunpowder_C", building:"assembler", inputs:[["coal",15],["sulfur",15]], outputs:[["black_powder",30]] }],
+  ["black_powder", { id:"gunpowder_1", name:"Poudre noire fine", alt:true, cls:"Recipe_Alternate_Gunpowder_1_C", building:"assembler", inputs:[["sulfur",7.5],["compacted_coal",15]], outputs:[["black_powder",45]] }],
+  ["ficsonium", { id:"standard", name:"Standard", cls:"Recipe_Ficsonium_C", building:"particle_accelerator", power:1000, inputs:[["plutonium_waste",10],["singularity_cell",10],["dark_matter_residue",200]], outputs:[["ficsonium",10]] }],
+  ["ficsonium_fuel_rod", { id:"standard", name:"Standard", cls:"Recipe_FicsoniumFuelRod_C", building:"quantum_encoder", inputs:[["ficsonium",5],["electromagnetic_control_rod",5],["ficsite_trigon",100],["excited_photonic_matter",50]], outputs:[["ficsonium_fuel_rod",2.5],["dark_matter_residue",50]] }],
+  ["singularity_cell", { id:"standard", name:"Standard", cls:"Recipe_SingularityCell_C", building:"manufacturer", inputs:[["nuclear_pasta",1],["dark_matter_crystal",20],["iron_plate",100],["concrete",200]], outputs:[["singularity_cell",10]] }],
+  ["ballistic_warp_drive", { id:"standard", name:"Standard", cls:"Recipe_SpaceElevatorPart_11_C", building:"manufacturer", power:1000, inputs:[["thermal_propulsion_rocket",1],["singularity_cell",5],["superposition_oscillator",2],["dark_matter_crystal",40]], outputs:[["ballistic_warp_drive",1]] }],
+  ["iodine_filter", { id:"standard", name:"Standard", cls:"Recipe_FilterHazmat_C", building:"manufacturer", inputs:[["gas_filter",3.75],["quickwire",30],["aluminum_casing",3.75]], outputs:[["iodine_filter",3.75]] }],
+  ["solid_biofuel", { id:"standard", name:"Standard", cls:"Recipe_Biofuel_C", building:"constructor", inputs:[["biomass",120]], outputs:[["solid_biofuel",60]] }],
+  ["alien_protein", { id:"standard", name:"Protéine de couveur", cls:"Recipe_Protein_Crab_C", building:"constructor", inputs:[["hatcher_remains",20]], outputs:[["alien_protein",20]] }],
+  ["alien_protein", { id:"protein_hog", name:"Protéine de cochon", cls:"Recipe_Protein_Hog_C", building:"constructor", inputs:[["hog_remains",20]], outputs:[["alien_protein",20]] }],
+  ["alien_protein", { id:"protein_spitter", name:"Protéine de cracheur", cls:"Recipe_Protein_Spitter_C", building:"constructor", inputs:[["spitter_remains",20]], outputs:[["alien_protein",20]] }],
+  ["alien_protein", { id:"protein_stinger", name:"Protéine de piqueur", cls:"Recipe_Protein_Stinger_C", building:"constructor", inputs:[["stinger_remains",20]], outputs:[["alien_protein",20]] }],
+  ["biomass", { id:"standard", name:"Biomasse (protéine alien)", cls:"Recipe_Biomass_AlienProtein_C", building:"constructor", inputs:[["alien_protein",15]], outputs:[["biomass",1500]] }],
+  ["biomass", { id:"biomass_leaves", name:"Biomasse (feuilles)", cls:"Recipe_Biomass_Leaves_C", building:"constructor", inputs:[["leaves",120]], outputs:[["biomass",60]] }],
+  ["biomass", { id:"biomass_mycelia", name:"Biomasse (mycélium)", cls:"Recipe_Biomass_Mycelia_C", building:"constructor", inputs:[["mycelia",15]], outputs:[["biomass",150]] }],
+  ["biomass", { id:"biomass_wood", name:"Biomasse (bois)", cls:"Recipe_Biomass_Wood_C", building:"constructor", inputs:[["wood",60]], outputs:[["biomass",300]] }],
+  ["power_shard", { id:"standard", name:"Éclat de puissance (limace bleue)", cls:"Recipe_PowerCrystalShard_1_C", building:"constructor", inputs:[["blue_power_slug",7.5]], outputs:[["power_shard",7.5]] }],
+  ["power_shard", { id:"power_crystal_shard_2", name:"Éclat de puissance (limace jaune)", cls:"Recipe_PowerCrystalShard_2_C", building:"constructor", inputs:[["yellow_power_slug",5]], outputs:[["power_shard",10]] }],
+  ["power_shard", { id:"power_crystal_shard_3", name:"Éclat de puissance (limace violette)", cls:"Recipe_PowerCrystalShard_3_C", building:"constructor", inputs:[["purple_power_slug",2.5]], outputs:[["power_shard",12.5]] }],
+  ["power_shard", { id:"synthetic_power_shard", name:"Éclat de puissance synthétique", cls:"Recipe_SyntheticPowerShard_C", building:"quantum_encoder", inputs:[["time_crystal",10],["dark_matter_crystal",10],["quartz_crystal",60],["excited_photonic_matter",60]], outputs:[["power_shard",5],["dark_matter_residue",60]] }],
+  ["alien_dna_capsule", { id:"standard", name:"Standard", cls:"Recipe_AlienDNACapsule_C", building:"constructor", inputs:[["alien_protein",10]], outputs:[["alien_dna_capsule",10]] }],
+  ["iron_rebar", { id:"standard", name:"Standard", cls:"Recipe_SpikedRebar_C", building:"constructor", inputs:[["iron_rod",15]], outputs:[["iron_rebar",15]] }],
+  ["alien_power_matrix", { id:"standard", name:"Standard", cls:"Recipe_AlienPowerFuel_C", building:"quantum_encoder", inputs:[["sam_fluctuator",12.5],["power_shard",7.5],["superposition_oscillator",7.5],["excited_photonic_matter",60]], outputs:[["alien_power_matrix",2.5],["dark_matter_residue",60]] }],
+  ["homing_rifle_ammo", { id:"standard", name:"Standard", cls:"Recipe_CartridgeSmart_C", building:"assembler", inputs:[["rifle_ammo",50],["high_speed_connector",2.5]], outputs:[["homing_rifle_ammo",25]] }],
+  ["stun_rebar", { id:"standard", name:"Standard", cls:"Recipe_Rebar_Stunshot_C", building:"assembler", inputs:[["iron_rebar",10],["quickwire",50]], outputs:[["stun_rebar",10]] }],
+  ["gas_filter", { id:"standard", name:"Standard", cls:"Recipe_FilterGasMask_C", building:"manufacturer", inputs:[["fabric",15],["coal",30],["iron_plate",15]], outputs:[["gas_filter",7.5]] }],
+  ["gas_nobelisk", { id:"standard", name:"Standard", cls:"Recipe_NobeliskGas_C", building:"assembler", inputs:[["nobelisk",5],["biomass",50]], outputs:[["gas_nobelisk",5]] }],
+  ["fabric", { id:"standard", name:"Standard", cls:"Recipe_Fabric_C", building:"assembler", inputs:[["mycelia",15],["biomass",75]], outputs:[["fabric",15]] }],
+  ["fabric", { id:"polyester_fabric", name:"Tissu polyester", alt:true, cls:"Recipe_Alternate_PolyesterFabric_C", building:"refinery", inputs:[["polymer_resin",30],["water",30]], outputs:[["fabric",30]] }],
+  ["pulse_nobelisk", { id:"standard", name:"Standard", cls:"Recipe_NobeliskShockwave_C", building:"assembler", inputs:[["nobelisk",5],["crystal_oscillator",1]], outputs:[["pulse_nobelisk",5]] }],
+  ["shatter_rebar", { id:"standard", name:"Standard", cls:"Recipe_Rebar_Spreadshot_C", building:"assembler", inputs:[["iron_rebar",10],["quartz_crystal",15]], outputs:[["shatter_rebar",5]] }],
+  ["turbo_rifle_ammo", { id:"standard", name:"Munitions de fusil turbo", cls:"Recipe_CartridgeChaos_C", building:"blender", inputs:[["rifle_ammo",125],["aluminum_casing",15],["turbofuel",15]], outputs:[["turbo_rifle_ammo",250]] }],
+  ["turbo_rifle_ammo", { id:"cartridge_chaos_packaged", name:"Munitions de fusil turbo (conditionnées)", cls:"Recipe_CartridgeChaos_Packaged_C", building:"manufacturer", inputs:[["rifle_ammo",125],["aluminum_casing",15],["packaged_turbofuel",15]], outputs:[["turbo_rifle_ammo",250]] }],
+  ["nuke_nobelisk", { id:"standard", name:"Standard", cls:"Recipe_NobeliskNuke_C", building:"manufacturer", inputs:[["nobelisk",2.5],["encased_uranium_cell",10],["smokeless_powder",5],["ai_limiter",3]], outputs:[["nuke_nobelisk",0.5]] }],
+  ["rifle_ammo", { id:"standard", name:"Standard", cls:"Recipe_Cartridge_C", building:"assembler", inputs:[["copper_sheet",15],["smokeless_powder",10]], outputs:[["rifle_ammo",75]] }],
+  ["explosive_rebar", { id:"standard", name:"Standard", cls:"Recipe_Rebar_Explosive_C", building:"manufacturer", inputs:[["iron_rebar",10],["smokeless_powder",10],["steel_pipe",10]], outputs:[["explosive_rebar",5]] }],
+  ["cluster_nobelisk", { id:"standard", name:"Standard", cls:"Recipe_NobeliskCluster_C", building:"assembler", inputs:[["nobelisk",7.5],["smokeless_powder",10]], outputs:[["cluster_nobelisk",2.5]] }],
+  ["nobelisk", { id:"standard", name:"Standard", cls:"Recipe_Nobelisk_C", building:"assembler", inputs:[["black_powder",20],["steel_pipe",20]], outputs:[["nobelisk",10]] }],
+  ["smokeless_powder", { id:"standard", name:"Standard", cls:"Recipe_GunpowderMK2_C", building:"refinery", inputs:[["black_powder",20],["heavy_oil_residue",10]], outputs:[["smokeless_powder",20]] }],
+];
+(function applyV26(){
+  for(const [id,it] of Object.entries(NEW_ITEMS_V26)){ if(!ITEMS[id]) ITEMS[id] = it; }
+  for(const [id,r] of NEW_RECIPES_V26){
+    const it = ITEMS[id];
+    if(!it.recipes) it.recipes = [];
+    it.recipes.push(r);
+  }
+  // l'Éclat de puissance se fabrique désormais (limaces, recette synthétique)
+  ITEMS.power_shard.category = "part";
+})();
 </script>
 <script>
 "use strict";
@@ -1826,6 +2148,11 @@ const ITEMS = {
    ============================================================ */
 const recipeChoice = {}; // itemId -> id de la recette choisie (sinon recipes[0] = standard)
 
+// Puissance d'UNE machine pour cette recette : certaines machines ont une consommation
+// variable selon la recette (Accélérateur, Convertisseur, Encodeur quantique…) → `power` sur la recette.
+function recipePower(recipe){
+  return (recipe && typeof recipe.power === "number") ? recipe.power : BUILDINGS[recipe.building].power;
+}
 function getRecipe(itemId){
   const item = ITEMS[itemId];
   if(!item || !item.recipes || !item.recipes.length) return null;
@@ -1995,7 +2322,7 @@ function calculate(targetId, targetRate){
     const primaryOut=recipe.outputs.find(o=>o[0]===itemId)[1];
     const buildings=rate/primaryOut;
     const bInfo=BUILDINGS[recipe.building];
-    const power=buildings*bInfo.power;
+    const power=buildings*recipePower(recipe);
     totalPower+=power;
     buildingCounts[recipe.building]=(buildingCounts[recipe.building]||0)+buildings;
     steps.push({ itemId, rate, buildings, buildingId:recipe.building, buildingName:bInfo.name, power, depth:depthMap.get(itemId), recipe });
@@ -2052,7 +2379,9 @@ function solveLP(A, b, c){
   const basis = new Int32Array(m);
   for(let i=0;i<m;i++) basis[i] = n+i;
 
-  const EPS = 1e-9;
+  // Seuil de pivot : diviser par un coefficient plus petit que 1e-7 amplifie les erreurs
+  // d'arrondi au point de rendre le tableau incohérent (constaté avec 1e-9 sur le palier 9).
+  const EPS = 1e-7;
   function pivot(pr, pc){
     const pv = T[pr][pc];
     for(let j=0;j<=TOT;j++) T[pr][j] /= pv;
@@ -2071,12 +2400,16 @@ function solveLP(A, b, c){
     for(let i=0;i<m;i++){ const cb = cost[basis[i]]; if(cb) z += cb*T[i][j]; }
     return cost[j] - z;
   }
-  function run(cost, limit){
+  // `cols` = nombre de colonnes autorisées à entrer dans la base : toutes en phase 1,
+  // seulement les vraies variables en phase 2 (les artificielles n'y reviennent jamais).
+  function run(cost, limit, cols){
     let it = 0;
+    const banned = new Set();
     while(it++ < limit){
       const bland = it > limit*0.6;     // regle de Bland en fin de course : anti-cyclage
       let pc = -1, best = -1e-7;
-      for(let j=0;j<TOT;j++){
+      for(let j=0;j<cols;j++){
+        if(banned.has(j)) continue;
         const rc = reduced(cost, j);
         if(rc < -1e-9){
           if(bland){ pc = j; break; }
@@ -2085,6 +2418,15 @@ function solveLP(A, b, c){
       }
       if(pc === -1) return true;         // optimum atteint
       let pr = -1, bestR = Infinity;
+      // Phase 2 : une artificielle restée dans la base (à zéro) doit le rester. Si la colonne
+      // entrante a un coefficient non nul sur sa ligne (positif OU négatif), on la fait sortir
+      // tout de suite par un pivot « à pas nul » — sinon elle remonterait discrètement et la
+      // solution violerait les contraintes (bug constaté sur les chaînes du palier 9).
+      if(cols <= n){
+        let big = EPS;
+        for(let i=0;i<m;i++) if(basis[i] >= n && Math.abs(T[i][pc]) > big){ big = Math.abs(T[i][pc]); pr = i; }
+        if(pr >= 0){ pivot(pr, pc); banned.clear(); continue; }
+      }
       for(let i=0;i<m;i++){
         if(T[i][pc] > EPS){
           const r = T[i][TOT]/T[i][pc];
@@ -2093,8 +2435,14 @@ function solveLP(A, b, c){
           }
         }
       }
-      if(pr === -1) return false;        // pas de pivot : sortie de securite
+      if(pr === -1){
+        // Aucun pivot exploitable sur cette colonne : c'est du bruit d'arrondi (tous les coûts sont
+        // positifs, le problème n'est jamais réellement non borné). On l'écarte et on continue.
+        banned.add(pc);
+        continue;
+      }
       pivot(pr, pc);
+      banned.clear();                    // nouvelle base : les colonnes écartées redeviennent candidates
     }
     return false;
   }
@@ -2102,29 +2450,41 @@ function solveLP(A, b, c){
   // --- Phase 1 : minimiser la somme des variables artificielles ---
   const c1 = new Float64Array(TOT);
   for(let j=n;j<TOT;j++) c1[j] = 1;
-  run(c1, 5000);
+  run(c1, 20000, TOT);
   let inf = 0;
   for(let i=0;i<m;i++) if(basis[i] >= n) inf += T[i][TOT];
   if(inf > 1e-6) return { status:"infeasible" };
   // sortir les artificielles restantes de la base (pivot sur une colonne reelle non nulle)
   for(let i=0;i<m;i++){
     if(basis[i] < n) continue;
-    let pc = -1;
-    for(let j=0;j<n;j++) if(Math.abs(T[i][j]) > 1e-7){ pc = j; break; }
+    let pc = -1, big = 1e-9;             // le plus grand coefficient : pivot le plus stable
+    for(let j=0;j<n;j++) if(Math.abs(T[i][j]) > big){ big = Math.abs(T[i][j]); pc = j; }
     if(pc >= 0) pivot(i, pc);
   }
   // interdire aux artificielles de revenir
   for(let i=0;i<m;i++) for(let j=n;j<TOT;j++) if(basis[i]!==j) T[i][j] = 0;
 
   // --- Phase 2 : objectif reel ---
+  // Les artificielles ont un coût nul et ne peuvent plus entrer (cols = n). L'ancien verrou
+  // « coût 1e12 » faisait perdre toute précision sur les très grosses chaînes (palier 9) :
+  // des nombres géants écrasaient les petits dans le calcul des coûts réduits.
   const c2 = new Float64Array(TOT);
   for(let j=0;j<n;j++) c2[j] = c[j];
-  for(let j=n;j<TOT;j++) c2[j] = 1e12;   // verrou : artificielles hors jeu
-  run(c2, 5000);
+  const converged = run(c2, 20000, n);
+  if(!converged) return { status:"limit" };
 
   const x = new Array(n).fill(0);
   for(let i=0;i<m;i++) if(basis[i] < n) x[basis[i]] = T[i][TOT];
   for(let j=0;j<n;j++) if(x[j] < 0 && x[j] > -1e-7) x[j] = 0;
+  // Contrôle final : la solution doit respecter A·x = b et x ≥ 0. Sinon on ne l'affiche pas.
+  let bMax = 1;
+  for(let i=0;i<m;i++) bMax = Math.max(bMax, Math.abs(b[i]));
+  for(let j=0;j<n;j++) if(x[j] < -1e-6*bMax) return { status:"limit" };
+  for(let i=0;i<m;i++){
+    let sum = 0;
+    for(let j=0;j<n;j++) if(x[j]) sum += A[i][j]*x[j];
+    if(Math.abs(sum - b[i]) > 1e-6*bMax) return { status:"limit" };
+  }
   let obj = 0;
   for(let j=0;j<n;j++) obj += c[j]*x[j];
   return { status:"optimal", x, objective:obj };
@@ -2203,7 +2563,10 @@ function buildOptModel(targetId, targetRate, rawWeights){
       else if(cat==="advanced") c[j] += OPT_PENALTY*amt;
     }
   });
-  topupItems.forEach((id,k)=>{ const j=nAct+k; A[idx.get(id)][j]=1; c[j]=OPT_PENALTY; });
+  // Les déchets nucléaires (catégorie « byproduct ») sortent des centrales, pas des usines :
+  // on les compte comme une ressource ordinaire (coût 1, comme 1 unité de minerai) et non avec
+  // la pénalité des intrants non détaillés, qui écrasait toute la chaîne Plutonium / Ficsonium.
+  topupItems.forEach((id,k)=>{ const j=nAct+k; A[idx.get(id)][j]=1; c[j]= ITEMS[id].category==="byproduct" ? 1 : OPT_PENALTY; });
   constrained.forEach((id,i)=>{ const j=nAct+nTop+i; A[i][j]=-1; c[j]=0; });
   return { A, b, c, activities, topupItems, constrained, idx };
 }
@@ -2231,7 +2594,7 @@ function solveOptimal(targetId, targetRate, rawWeights){
       if(ITEMS[inId].category==="raw") rawTotals.set(inId, (rawTotals.get(inId)||0)+amt*ru.activity);
     }
     const bInfo = BUILDINGS[ru.recipe.building];
-    totalPower += ru.activity*bInfo.power;
+    totalPower += ru.activity*recipePower(ru.recipe);
     buildingCounts[ru.recipe.building] = (buildingCounts[ru.recipe.building]||0) + ru.activity;
   }
   return { status:"optimal", objective:result.objective, recipeUsage, topupUsage, rawTotals, totalPower, buildingCounts };
@@ -2243,25 +2606,191 @@ function solveOptimal(targetId, targetRate, rawWeights){
 const FAM_COLORS = {
   iron:"#B9C2CE", copper:"#E0895B", caterium:"#F0CB4E", steel:"#7FA7C9",
   concrete:"#C7C2B4", quartz:"#E893C9", oil:"#9B7FE0", aluminum:"#6FD9D0",
-  electronics:"#63D07A", nuclear:"#7BE05B", special:"#F0A631"
+  electronics:"#63D07A", nuclear:"#7BE05B", special:"#F0A631",
+  bio:"#A8C256", equipment:"#E5736A", quantum:"#7F8CFF"
 };
 function famColor(fam){ return FAM_COLORS[fam] || "#93A1B4"; }
 
+/* ============================================================
+   ICÔNES DES PIÈCES — dessins originaux FICSIT//CALC
+   Pas les icônes du jeu (protégées) : un pictogramme maison par TYPE de pièce
+   (lingot, plaque, tige, vis, bobine, liquide, bidon, châssis, puce, gemme…),
+   coloré selon la famille de la pièce. Tout est en SVG, sans image externe.
+   Ombres et reflets = calques noirs/blancs translucides (pas de dégradé à id unique,
+   pour pouvoir répéter l'icône des centaines de fois dans la page).
+   ============================================================ */
+const ICON_COLOR_OVERRIDE = { water:"#5AB0EA", crude_oil:"#3B3550", heavy_oil_residue:"#6A4E8C", fuel:"#E8B93C",
+  turbofuel:"#F07A3C", rocket_fuel:"#E8503C", ionized_fuel:"#C670F0", sulfuric_acid:"#D7E35A", nitric_acid:"#E8D58A",
+  alumina_solution:"#9FE3F0", nitrogen_gas:"#9FB8D8", liquid_biofuel:"#8CC04A", dark_matter_residue:"#6C5BD8",
+  excited_photonic_matter:"#F2E6A0", dissolved_silica:"#E9C8E2", coal:"#3E4452", sulfur:"#E8D23C", limestone:"#D6CFC0",
+  uranium:"#7BE05B", bauxite:"#C9774A", raw_quartz:"#E893C9", caterium_ore:"#F0CB4E", iron_ore:"#9AA6B6",
+  copper_ore:"#E0895B", sam:"#9B7FE0", compacted_coal:"#2F3440", petroleum_coke:"#4A4650", polymer_resin:"#8A6FD0",
+  rubber:"#3D3A45", plastic:"#5FA9E8", blue_power_slug:"#5AA8F0", yellow_power_slug:"#F0CB4E",
+  purple_power_slug:"#B07CF0", diamonds:"#BFE6FF", time_crystal:"#7FE3D0", dark_matter_crystal:"#8A5BFF",
+  uranium_waste:"#7BE05B", plutonium_waste:"#C8F05B", wood:"#A0703F", mycelia:"#C9A2E0", leaves:"#7FC24A" };
+
+const ICON_RULES = [
+  // [test sur l'id ou la pièce, forme]
+  [(id,it)=>it.category==="raw" && it.fluid && /gas/.test(id), "gas"],
+  [(id,it)=>it.category==="raw" && it.fluid, "drop"],
+  [(id,it)=>it.category==="raw", "ore"],
+  [(id)=>/waste/.test(id), "barrel"],
+  [(id)=>/^packaged_|^empty_canister$/.test(id), "canister"],
+  [(id)=>/^empty_fluid_tank$/.test(id), "tank"],
+  [(id)=>/dark_matter_residue|excited_photonic|nitrogen/.test(id), "gas"],
+  [(id,it)=>it.fluid, "drop"],
+  [(id)=>/fuel_rod|_cell$|battery|fuel_unit|pellet|ficsonium$/.test(id), "cell"],
+  [(id)=>/_ingot$|reanimated_sam/.test(id), "ingot"],
+  [(id)=>/nobelisk/.test(id), "bomb"],
+  [(id)=>/ammo/.test(id), "shell"],
+  [(id)=>/rebar/.test(id), "rebar"],
+  [(id)=>/screw/.test(id), "screw"],
+  [(id)=>/wire|cable|wiring/.test(id), "coil"],
+  [(id)=>/pipe/.test(id), "pipe"],
+  [(id)=>/beam/.test(id), "beam"],
+  [(id)=>/_rod$/.test(id), "rod"],
+  [(id)=>/frame|framework|conversion_cube/.test(id), "frame"],
+  [(id)=>/heat_sink|cooling/.test(id), "fins"],
+  [(id)=>/motor|rotor|stator|engine/.test(id), "gear"],
+  [(id)=>/circuit|computer|limiter|connector|oscillator|control_unit|processor|server|fluctuator/.test(id), "chip"],
+  [(id)=>/crystal|diamond|shard|trigon|quartz/.test(id), "gem"],
+  [(id)=>/casing/.test(id), "casing"],
+  [(id)=>/plate|sheet|plating/.test(id), "plate"],
+  [(id)=>/filter|portable_miner/.test(id), "tool"],
+  [(id)=>/slug/.test(id), "slug"],
+  [(id)=>/^wood$/.test(id), "log"],
+  [(id)=>/mycelia/.test(id), "mushroom"],
+  [(id)=>/remains|protein|dna/.test(id), "organic"],
+  [(id)=>/leaves|biomass|fabric/.test(id), "leaf"],
+  [(id)=>/rubber|plastic|polymer/.test(id), "roll"],
+  [(id)=>/concrete|silica|powder|coke|compacted|biofuel|dust|scrap|non_fissile|pasta/.test(id), "pile"],
+  [(id,it)=>it.fam==="special" || it.fam==="quantum", "crate"],
+];
+const iconShapeCache = new Map();
+function iconShape(id){
+  if(iconShapeCache.has(id)) return iconShapeCache.get(id);
+  const it = ITEMS[id];
+  let shape = "box";
+  for(const [test,s] of ICON_RULES){ if(test(id,it)){ shape = s; break; } }
+  iconShapeCache.set(id, shape);
+  return shape;
+}
+
+// calques d'ombrage communs
+const ICON_SHADE = "rgba(0,0,0,.28)", ICON_LIGHT = "rgba(255,255,255,.38)", ICON_LINE = "rgba(0,0,0,.45)";
+const ICON_SHAPES = {
+  ore: c => `<path d="M4 15l2-7 6-3 6 3 2 6-5 6H8z" fill="${c}" stroke="${ICON_LINE}" stroke-width="1"/>
+    <path d="M12 5l-1 6 7 3 2 0-2-6z" fill="${ICON_LIGHT}"/><path d="M4 15l7-4 2 9H8z" fill="${ICON_SHADE}"/>`,
+  drop: c => `<path d="M12 3c4 5 7 8.5 7 12a7 7 0 0 1-14 0c0-3.5 3-7 7-12z" fill="${c}" stroke="${ICON_LINE}" stroke-width="1"/>
+    <path d="M9 13c-.7 1.6-.6 3.3.6 4.6" stroke="${ICON_LIGHT}" stroke-width="1.8" fill="none" stroke-linecap="round"/>`,
+  gas: c => `<circle cx="9" cy="14" r="5" fill="${c}" fill-opacity=".85" stroke="${ICON_LINE}" stroke-width="1"/>
+    <circle cx="15.5" cy="9" r="4" fill="${c}" fill-opacity=".7" stroke="${ICON_LINE}" stroke-width="1"/>
+    <circle cx="16.5" cy="17" r="2.6" fill="${c}" fill-opacity=".55" stroke="${ICON_LINE}" stroke-width="1"/>
+    <circle cx="7.5" cy="12.5" r="1.4" fill="${ICON_LIGHT}"/>`,
+  canister: c => `<path d="M6 6h9l3 3v11H6z" fill="${c}" stroke="${ICON_LINE}" stroke-width="1"/>
+    <rect x="8" y="3" width="5" height="3" rx="1" fill="#5B6779"/><path d="M6 6h3v14H6z" fill="${ICON_LIGHT}"/>
+    <path d="M9 11l6 5M15 11l-6 5" stroke="${ICON_SHADE}" stroke-width="1.4"/>`,
+  tank: c => `<rect x="6" y="5" width="12" height="15" rx="5" fill="${c}" stroke="${ICON_LINE}" stroke-width="1"/>
+    <rect x="10" y="2.5" width="4" height="3" rx="1" fill="#5B6779"/><path d="M8 8v9" stroke="${ICON_LIGHT}" stroke-width="2" stroke-linecap="round"/>
+    <path d="M6 12h12" stroke="${ICON_SHADE}" stroke-width="1.2"/>`,
+  cell: c => `<rect x="7" y="3" width="10" height="18" rx="3" fill="${c}" stroke="${ICON_LINE}" stroke-width="1"/>
+    <rect x="7" y="7" width="10" height="2" fill="${ICON_SHADE}"/><rect x="7" y="15" width="10" height="2" fill="${ICON_SHADE}"/>
+    <path d="M9.5 5v14" stroke="${ICON_LIGHT}" stroke-width="1.6" stroke-linecap="round"/>`,
+  ingot: c => `<path d="M3 15l4-6h12l2 6z" fill="${c}" stroke="${ICON_LINE}" stroke-width="1"/>
+    <path d="M3 15h18v3H3z" fill="${c}" stroke="${ICON_LINE}" stroke-width="1"/><path d="M3 15h18v3H3z" fill="${ICON_SHADE}"/>
+    <path d="M8 10.5h9" stroke="${ICON_LIGHT}" stroke-width="1.6" stroke-linecap="round"/>`,
+  shell: c => `<path d="M9 21V10c0-3 1.3-6 3-7 1.7 1 3 4 3 7v11z" fill="${c}" stroke="${ICON_LINE}" stroke-width="1"/>
+    <rect x="8" y="17" width="8" height="4" rx="1" fill="#8E7B4A"/><path d="M11 8v8" stroke="${ICON_LIGHT}" stroke-width="1.4" stroke-linecap="round"/>`,
+  rebar: c => `<path d="M5 19L19 5" stroke="${ICON_LINE}" stroke-width="4.4" stroke-linecap="round"/>
+    <path d="M5 19L19 5" stroke="${c}" stroke-width="3" stroke-linecap="round"/>
+    <path d="M7 15l2 2M10 12l2 2M13 9l2 2" stroke="${ICON_SHADE}" stroke-width="1.3"/>`,
+  screw: c => `<path d="M7 4h10l-1.5 3h-7z" fill="${c}" stroke="${ICON_LINE}" stroke-width="1"/>
+    <path d="M10 7h4v11l-2 3-2-3z" fill="${c}" stroke="${ICON_LINE}" stroke-width="1"/>
+    <path d="M10 9.5l4 1.6M10 12.5l4 1.6M10 15.5l4 1.6" stroke="${ICON_SHADE}" stroke-width="1.2"/>`,
+  coil: c => `<ellipse cx="12" cy="12" rx="8" ry="8" fill="${c}" stroke="${ICON_LINE}" stroke-width="1"/>
+    <ellipse cx="12" cy="12" rx="5.4" ry="5.4" fill="none" stroke="${ICON_SHADE}" stroke-width="1.2"/>
+    <ellipse cx="12" cy="12" rx="2.6" ry="2.6" fill="#0B0E14" stroke="${ICON_LINE}" stroke-width="1"/>
+    <path d="M7 8a7 7 0 0 1 6-3" stroke="${ICON_LIGHT}" stroke-width="1.6" fill="none" stroke-linecap="round"/>`,
+  pipe: c => `<path d="M4 15L15 4l5 5L9 20z" fill="${c}" stroke="${ICON_LINE}" stroke-width="1"/>
+    <ellipse cx="17.5" cy="6.5" rx="3.5" ry="1.7" transform="rotate(45 17.5 6.5)" fill="#0B0E14" stroke="${ICON_LINE}" stroke-width="1"/>
+    <path d="M5.5 14.5l10-10" stroke="${ICON_LIGHT}" stroke-width="1.5" stroke-linecap="round"/>`,
+  beam: c => `<path d="M3 8h18v3h-7v2h7v3H3v-3h7v-2H3z" fill="${c}" stroke="${ICON_LINE}" stroke-width="1"/>
+    <path d="M3 8h18v1.4H3z" fill="${ICON_LIGHT}"/><path d="M3 14.6h18V16H3z" fill="${ICON_SHADE}"/>`,
+  rod: c => `<path d="M5 18L18 5" stroke="${ICON_LINE}" stroke-width="5" stroke-linecap="round"/>
+    <path d="M5 18L18 5" stroke="${c}" stroke-width="3.6" stroke-linecap="round"/>
+    <path d="M6.5 15.5L16 6" stroke="${ICON_LIGHT}" stroke-width="1.2" stroke-linecap="round"/>`,
+  frame: c => `<rect x="3.5" y="3.5" width="17" height="17" rx="1.5" fill="none" stroke="${ICON_LINE}" stroke-width="4"/>
+    <rect x="3.5" y="3.5" width="17" height="17" rx="1.5" fill="none" stroke="${c}" stroke-width="2.6"/>
+    <path d="M4.5 4.5l15 15M19.5 4.5l-15 15" stroke="${c}" stroke-width="1.6"/><path d="M5 4.5h14" stroke="${ICON_LIGHT}" stroke-width="1"/>`,
+  fins: c => `<rect x="4" y="15" width="16" height="5" rx="1" fill="${c}" stroke="${ICON_LINE}" stroke-width="1"/>
+    <path d="M6 15V5M10 15V5M14 15V5M18 15V5" stroke="${ICON_LINE}" stroke-width="3" stroke-linecap="round"/>
+    <path d="M6 15V5M10 15V5M14 15V5M18 15V5" stroke="${c}" stroke-width="1.8" stroke-linecap="round"/>`,
+  gear: c => `<path d="M12 2.5l1.6 2.6 3-.7.6 3 2.8 1.2-1.2 2.8 1.7 2.5-2.6 1.6.7 3-3 .6-1.2 2.8-2.8-1.2-2.5 1.7-1.6-2.6-3 .7-.6-3-2.8-1.2 1.2-2.8L2.5 11l2.6-1.6-.7-3 3-.6L8.6 3l2.8 1.2z" fill="${c}" stroke="${ICON_LINE}" stroke-width="1" stroke-linejoin="round"/>
+    <circle cx="12" cy="12" r="3.2" fill="#0B0E14" stroke="${ICON_LINE}" stroke-width="1"/><path d="M8 6.5a7 7 0 0 1 5-1.5" stroke="${ICON_LIGHT}" stroke-width="1.5" fill="none" stroke-linecap="round"/>`,
+  chip: c => `<rect x="6" y="6" width="12" height="12" rx="2" fill="${c}" stroke="${ICON_LINE}" stroke-width="1"/>
+    <path d="M9 3v3M12 3v3M15 3v3M9 18v3M12 18v3M15 18v3M3 9h3M3 12h3M3 15h3M18 9h3M18 12h3M18 15h3" stroke="${c}" stroke-width="1.5" stroke-linecap="round"/>
+    <rect x="9" y="9" width="6" height="6" rx="1" fill="${ICON_SHADE}"/><path d="M7.5 7.5h6" stroke="${ICON_LIGHT}" stroke-width="1.2" stroke-linecap="round"/>`,
+  gem: c => `<path d="M7 4h10l4 5-9 12L3 9z" fill="${c}" stroke="${ICON_LINE}" stroke-width="1" stroke-linejoin="round"/>
+    <path d="M3 9h18M7 4l2 5 3 12 3-12 2-5" stroke="${ICON_SHADE}" stroke-width="1" fill="none"/>
+    <path d="M7 4l2 5H3z" fill="${ICON_LIGHT}"/>`,
+  casing: c => `<rect x="4" y="6" width="16" height="12" rx="3" fill="${c}" stroke="${ICON_LINE}" stroke-width="1"/>
+    <ellipse cx="12" cy="12" rx="4" ry="3.4" fill="#0B0E14" stroke="${ICON_LINE}" stroke-width="1"/>
+    <path d="M6 8h12" stroke="${ICON_LIGHT}" stroke-width="1.4" stroke-linecap="round"/>`,
+  plate: c => `<path d="M4 8l8-4 8 4v8l-8 4-8-4z" fill="${c}" stroke="${ICON_LINE}" stroke-width="1" stroke-linejoin="round"/>
+    <path d="M4 8l8 4 8-4" stroke="${ICON_SHADE}" stroke-width="1" fill="none"/><path d="M12 12v8l-8-4V8z" fill="${ICON_SHADE}"/>
+    <path d="M12 4l8 4-8 4-8-4z" fill="${ICON_LIGHT}" fill-opacity=".45"/>`,
+  tool: c => `<circle cx="12" cy="12" r="8" fill="${c}" stroke="${ICON_LINE}" stroke-width="1"/>
+    <circle cx="12" cy="12" r="4.5" fill="${ICON_SHADE}"/><path d="M12 7.5v9M7.5 12h9" stroke="${ICON_LIGHT}" stroke-width="1.4"/>`,
+  slug: c => `<path d="M4 16c0-5 4-9 9-9 4 0 7 3 7 6s-2 5-5 5H6c-1 0-2-.8-2-2z" fill="${c}" stroke="${ICON_LINE}" stroke-width="1"/>
+    <circle cx="16" cy="11" r="1.2" fill="#0B0E14"/><path d="M8 11a5 5 0 0 1 4-2.5" stroke="${ICON_LIGHT}" stroke-width="1.6" fill="none" stroke-linecap="round"/>`,
+  leaf: c => `<path d="M4 20C4 10 10 4 20 4c0 10-6 16-16 16z" fill="${c}" stroke="${ICON_LINE}" stroke-width="1" stroke-linejoin="round"/>
+    <path d="M4.5 19.5L16 8" stroke="${ICON_SHADE}" stroke-width="1.4" stroke-linecap="round"/>
+    <path d="M8 12c1-3 4-5.5 8-6" stroke="${ICON_LIGHT}" stroke-width="1.3" fill="none" stroke-linecap="round"/>`,
+  roll: c => `<path d="M6 7h11a3 3 0 0 1 0 6H6z" fill="${c}" stroke="${ICON_LINE}" stroke-width="1"/>
+    <path d="M6 13h11v6H6z" fill="${c}" stroke="${ICON_LINE}" stroke-width="1"/><path d="M6 13h11v6H6z" fill="${ICON_SHADE}"/>
+    <ellipse cx="6" cy="10" rx="2" ry="3" fill="${c}" stroke="${ICON_LINE}" stroke-width="1"/><path d="M9 9h7" stroke="${ICON_LIGHT}" stroke-width="1.3" stroke-linecap="round"/>`,
+  pile: c => `<path d="M3 19c1-5 4-10 9-11 5 1 8 6 9 11z" fill="${c}" stroke="${ICON_LINE}" stroke-width="1" stroke-linejoin="round"/>
+    <path d="M12 8c3 1.5 5.5 5 6.5 11H12z" fill="${ICON_SHADE}"/><circle cx="9" cy="14" r="1" fill="${ICON_LIGHT}"/><circle cx="12" cy="11.5" r=".9" fill="${ICON_LIGHT}"/>`,
+  crate: c => `<path d="M12 2.5l8.5 4.8v9.4L12 21.5l-8.5-4.8V7.3z" fill="${c}" stroke="${ICON_LINE}" stroke-width="1" stroke-linejoin="round"/>
+    <path d="M12 12v9.5l-8.5-4.8V7.3z" fill="${ICON_SHADE}"/><path d="M3.5 7.3L12 12l8.5-4.7" stroke="${ICON_LINE}" stroke-width="1" fill="none"/>
+    <path d="M12 2.5l8.5 4.8L12 12 3.5 7.3z" fill="${ICON_LIGHT}" fill-opacity=".4"/>`,
+  barrel: c => `<rect x="6" y="4" width="12" height="16" rx="2" fill="${c}" stroke="${ICON_LINE}" stroke-width="1"/>
+    <path d="M6 8h12M6 16h12" stroke="${ICON_SHADE}" stroke-width="1.6"/><circle cx="12" cy="12" r="2.2" fill="#0B0E14"/>
+    <path d="M12 10.3l.9 1.6h-1.8zM10.3 12.8l1 .2-.5 1zM13.7 12.8l-1 .2.5 1z" fill="${c}"/><path d="M8 5.5v13" stroke="${ICON_LIGHT}" stroke-width="1.3"/>`,
+  bomb: c => `<circle cx="11" cy="14" r="6.5" fill="${c}" stroke="${ICON_LINE}" stroke-width="1"/>
+    <path d="M15 9.5l3-3" stroke="#8E7B4A" stroke-width="2" stroke-linecap="round"/><circle cx="19" cy="5.5" r="1.4" fill="#F0A631"/>
+    <path d="M7.5 12a4 4 0 0 1 3-3" stroke="${ICON_LIGHT}" stroke-width="1.6" fill="none" stroke-linecap="round"/>`,
+  log: c => `<rect x="3" y="8" width="16" height="8" rx="1" fill="${c}" stroke="${ICON_LINE}" stroke-width="1"/>
+    <ellipse cx="19" cy="12" rx="2.5" ry="4" fill="#D9B07A" stroke="${ICON_LINE}" stroke-width="1"/>
+    <ellipse cx="19" cy="12" rx="1" ry="1.8" fill="none" stroke="${ICON_SHADE}" stroke-width=".9"/><path d="M5 10.5h10M6 13.5h8" stroke="${ICON_SHADE}" stroke-width="1"/>`,
+  mushroom: c => `<path d="M4 12a8 7 0 0 1 16 0z" fill="${c}" stroke="${ICON_LINE}" stroke-width="1"/>
+    <path d="M10 12h4v7a2 2 0 0 1-4 0z" fill="#E6DCCB" stroke="${ICON_LINE}" stroke-width="1"/>
+    <circle cx="9" cy="9" r="1.2" fill="${ICON_LIGHT}"/><circle cx="14" cy="8" r="1" fill="${ICON_LIGHT}"/>`,
+  organic: c => `<path d="M6 8c2-4 9-4 12 0 3 4 1 11-5 11S3 13 6 8z" fill="${c}" stroke="${ICON_LINE}" stroke-width="1"/>
+    <path d="M9 9c1.5-1.5 4-1.6 5.5-.5" stroke="${ICON_LIGHT}" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+    <circle cx="10" cy="14" r="1.2" fill="${ICON_SHADE}"/><circle cx="14" cy="13" r="1" fill="${ICON_SHADE}"/>`,
+  box: c => `<rect x="4" y="4" width="16" height="16" rx="4" fill="${c}" stroke="${ICON_LINE}" stroke-width="1"/>
+    <path d="M7 7h8" stroke="${ICON_LIGHT}" stroke-width="1.5" stroke-linecap="round"/>`,
+};
+function itemColor(itemId){
+  if(ICON_COLOR_OVERRIDE[itemId]) return ICON_COLOR_OVERRIDE[itemId];
+  // un bidon prend la couleur de ce qu'il contient
+  const m = /^packaged_(.+)$/.exec(itemId);
+  if(m){ const inner = m[1]==="oil" ? "crude_oil" : m[1]; if(ITEMS[inner]) return itemColor(inner); }
+  return famColor(ITEMS[itemId].fam);
+}
 function itemIcon(itemId, size){
   size = size || 20;
   const item = ITEMS[itemId];
-  const color = famColor(item.fam);
-  if(item.category==="raw"){
-    return `<svg width="${size}" height="${size}" viewBox="0 0 24 24"><path d="M12 2 L21 7 V17 L12 22 L3 17 V7 Z" fill="${color}" fill-opacity=".15" stroke="${color}" stroke-width="2"/></svg>`;
-  }
-  if(item.category==="byproduct"){
-    return `<svg width="${size}" height="${size}" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" fill="none" stroke="${color}" stroke-width="2" stroke-dasharray="3 2" transform="rotate(45 12 12)"/></svg>`;
-  }
-  if(item.category==="advanced"){
-    return `<svg width="${size}" height="${size}" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8" fill="none" stroke="${color}" stroke-width="2" stroke-dasharray="3 2"/></svg>`;
-  }
-  return `<svg width="${size}" height="${size}" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="4" fill="${color}" opacity=".88"/></svg>`;
+  if(!item) return "";
+  const draw = ICON_SHAPES[iconShape(itemId)] || ICON_SHAPES.box;
+  // sous-produit / intrant non détaillé : contour pointillé autour de l'icône pour les distinguer
+  const ring = (item.category==="byproduct" || item.category==="advanced")
+    ? `<circle cx="12" cy="12" r="11" fill="none" stroke="${itemColor(itemId)}" stroke-width=".9" stroke-dasharray="2 1.6" opacity=".8"/>` : "";
+  return `<svg class="item-ic" width="${size}" height="${size}" viewBox="0 0 24 24" aria-hidden="true">${ring}${draw(itemColor(itemId))}</svg>`;
 }
+// Petite icône pour les listes (remplace les anciennes pastilles de couleur)
+function miniIcon(itemId){ return itemIcon(itemId, 16); }
 
 /* ============================================================
    FORMATAGE
@@ -2294,13 +2823,15 @@ function categoryLabel(cat){
    ============================================================ */
 const allItemIds = Object.keys(ITEMS);
 
+// Recherche insensible à la casse ET aux accents : « cable » trouve « Câble », « eme » trouve « É.M.E. »
+function normSearch(s){ return String(s).normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[.]/g,"").toLowerCase(); }
 function makeComboBox(inputEl, listEl, onSelect){
   let currentMatches = [];
   let hiIndex = -1;
 
   function renderComboList(query){
-    const q = query.trim().toLowerCase();
-    let matches = allItemIds.filter(id => !q || ITEMS[id].name.toLowerCase().includes(q));
+    const q = normSearch(query.trim());
+    let matches = allItemIds.filter(id => !q || normSearch(ITEMS[id].name).includes(q));
     matches = matches.slice(0,60);
 
     if(!matches.length){
@@ -2318,7 +2849,7 @@ function makeComboBox(inputEl, listEl, onSelect){
       html += `<div class="combo-group-label">${categoryLabel(cat)}</div>`;
       for(const id of inCat){
         html += `<div class="combo-item" data-id="${id}">
-          <span class="swatch" style="background:${famColor(ITEMS[id].fam)}"></span>
+          <span class="swatch-ic">${miniIcon(id)}</span>
           <span class="nm">${ITEMS[id].name}</span>
         </div>`;
         ordered.push(id);
@@ -2461,7 +2992,7 @@ function renderStage(s, coveredMap, readOnly, stepNum, stepTotal, isLoop){
   const inputsHtml = s.recipe.inputs.map(inp=>{
     const [iid,amt] = inp;
     const totalRate = amt * s.buildings;
-    return `<span class="in-item"><span class="sw" style="background:${famColor(ITEMS[iid].fam)}"></span>${fmt(totalRate)}/min ${ITEMS[iid].name}</span>`;
+    return `<span class="in-item">${miniIcon(iid)}${fmt(totalRate)}/min ${ITEMS[iid].name}</span>`;
   }).join(`<span class="arrow">+</span>`);
   const altTag = s.recipe.alt ? `<span class="alt-badge">${s.recipe.name}</span>` : "";
   const stepTag = isLoop
@@ -2678,19 +3209,29 @@ let itemsFilter = "all";
 let itemsQuery = "";
 
 function oneRecipeLine(r){
-  const ins = r.inputs.map(([iid,amt])=>`${fmt(amt)}× ${ITEMS[iid].name}`).join(" + ");
-  const outs = r.outputs.map(([oid,amt])=>`${fmt(amt)}× ${ITEMS[oid].name}`).join(" + ");
-  const label = r.alt ? `<b style="color:var(--cyan)">${r.name} :</b> ` : "";
+  const ins = r.inputs.length ? r.inputs.map(([iid,amt])=>`<span class="rc-it">${miniIcon(iid)}${fmt(amt)}× ${ITEMS[iid].name}</span>`).join(" + ") : "<i>rien</i>";
+  const outs = r.outputs.map(([oid,amt])=>`<span class="rc-it">${miniIcon(oid)}${fmt(amt)}× ${ITEMS[oid].name}</span>`).join(" + ");
+  const label = r.alt ? `<b style="color:var(--cyan)">${r.name} :</b> `
+    : (r.name && r.name !== "Standard") ? `<b style="color:var(--text)">${r.name} :</b> ` : "";
   return `<span class="recipe-cell">${label}<b>${ins}</b> → ${outs} <span class="tag">/min · ${BUILDINGS[r.building].name}</span></span>`;
 }
 function recipeText(id){
   const item = ITEMS[id];
+  // Ressource brute : on l'extrait (foreuse, pompe, puits). Les recettes du Convertisseur ou de
+  // dépacking sont des à-côtés, rangés sous la ligne principale (et ignorés par les calculs).
+  if(item.category==="raw"){
+    const main = `<span class="recipe-cell"><b>Extraction</b> — ${item.fluid ? "pompe ou puits" : "foreuse"} (ressource brute)</span>`;
+    if(!item.recipes || !item.recipes.length) return main;
+    const conv = item.recipes.map(r=>`<div style="margin-top:5px;">${oneRecipeLine(r)}</div>`).join("");
+    return `${main}<details style="margin-top:5px;">
+    <summary style="cursor:pointer;color:var(--accent);font-size:11px;font-family:var(--f-mono);">+ ${item.recipes.length} autre(s) façon(s) d'en obtenir (non utilisées dans les calculs)</summary>${conv}</details>`;
+  }
   if(!item.recipes || !item.recipes.length) return `<span style="color:var(--text-faint)">—</span>`;
   const std = oneRecipeLine(item.recipes[0]);
   if(item.recipes.length===1) return std;
   const alts = item.recipes.slice(1).map(r=>`<div style="margin-top:5px;">${oneRecipeLine(r)}</div>`).join("");
   return `${std}<details style="margin-top:5px;">
-    <summary style="cursor:pointer;color:var(--accent);font-size:11px;font-family:var(--f-mono);">+ ${item.recipes.length-1} recette(s) alternative(s)</summary>
+    <summary style="cursor:pointer;color:var(--accent);font-size:11px;font-family:var(--f-mono);">+ ${item.recipes.length-1} autre(s) recette(s)</summary>
     ${alts}
   </details>`;
 }
@@ -2706,7 +3247,7 @@ function renderItemsToolbar(){
 function renderItemsTable(){
   const rows = allItemIds.filter(id=>{
     if(itemsFilter!=="all" && ITEMS[id].category!==itemsFilter) return false;
-    if(itemsQuery && !ITEMS[id].name.toLowerCase().includes(itemsQuery)) return false;
+    if(itemsQuery && !normSearch(ITEMS[id].name).includes(itemsQuery)) return false;
     return true;
   });
   let html = `<table class="items-table"><thead><tr>
@@ -2729,7 +3270,7 @@ function renderItemsView(){
   const root = document.getElementById("items-root");
   root.innerHTML = renderItemsToolbar() + `<div id="items-table-wrap">${renderItemsTable()}</div>`;
   document.getElementById("items-search").addEventListener("input",(e)=>{
-    itemsQuery = e.target.value.trim().toLowerCase();
+    itemsQuery = normSearch(e.target.value.trim());
     document.getElementById("items-table-wrap").innerHTML = renderItemsTable();
   });
   root.querySelectorAll(".filter-chip").forEach(chip=>{
@@ -2757,7 +3298,7 @@ function buildTreeNode(itemId, rate, depth, ancestors){
   const ratio = rate/primaryOut;
   node.buildings = ratio;
   node.buildingName = BUILDINGS[recipe.building].name;
-  node.power = ratio*BUILDINGS[recipe.building].power;
+  node.power = ratio*recipePower(recipe);
   node.recipe = recipe;
   for(const [outId,outAmt] of recipe.outputs){
     if(outId===itemId) continue;
@@ -2849,7 +3390,7 @@ function treeNodeHtml(n){
   return `<foreignObject x="${n.x}" y="${n.y}" width="${TREE_NODE_W}" height="${TREE_NODE_H}">
     <div xmlns="http://www.w3.org/1999/xhtml" class="tree-node${isLeaf?" leaf":""}${done?" done":""}" style="border-color:${isLeaf?'#3a4655':color}">
       <input type="checkbox" class="tn-done" title="Marquer comme terminé" ${done?"checked":""} onchange="toggleTreeDone('${n.path}', this)" onmousedown="event.stopPropagation()"/>
-      <div class="tn-top"><span class="tn-dot" style="background:${color}"></span><span class="tn-name" title="${item.name}${n.recipe&&n.recipe.alt?' — '+n.recipe.name:''}">${item.name}${n.recipe&&n.recipe.alt?` <span style="color:var(--cyan)">·${n.recipe.name}</span>`:""}</span></div>
+      <div class="tn-top"><span class="tn-ic">${itemIcon(n.itemId,22)}</span><span class="tn-name" title="${item.name}${n.recipe&&n.recipe.alt?' — '+n.recipe.name:''}">${item.name}${n.recipe&&n.recipe.alt?` <span style="color:var(--cyan)">·${n.recipe.name}</span>`:""}</span></div>
       <div class="tn-rate">${fmt(n.rate)} /min</div>
       <div class="tn-sub">${sub}</div>
       ${bpHtml}
@@ -2939,6 +3480,7 @@ function genIcon(typeId){
     coal: `<svg viewBox="0 0 24 24" width="38" height="38"><rect x="4" y="4" width="16" height="16" rx="3" fill="none" stroke="var(--fam-steel)" stroke-width="2"/><path d="M8 14l2-4 2 3 2-5 2 6" stroke="var(--fam-steel)" stroke-width="1.6" fill="none"/></svg>`,
     fuel: `<svg viewBox="0 0 24 24" width="38" height="38"><path d="M8 3h8v4l3 3v10a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V10l3-3z" fill="none" stroke="var(--fam-oil)" stroke-width="2"/></svg>`,
     nuclear: `<svg viewBox="0 0 24 24" width="38" height="38"><circle cx="12" cy="12" r="2.4" fill="var(--fam-nuclear)"/><g stroke="var(--fam-nuclear)" stroke-width="1.8" fill="none"><ellipse cx="12" cy="12" rx="9" ry="3.6"/><ellipse cx="12" cy="12" rx="9" ry="3.6" transform="rotate(60 12 12)"/><ellipse cx="12" cy="12" rx="9" ry="3.6" transform="rotate(120 12 12)"/></g></svg>`,
+    biomass: `<svg viewBox="0 0 24 24" width="38" height="38"><path d="M5 19C5 10 11 5 20 4c0 9-5 15-13 15" fill="none" stroke="var(--fam-bio)" stroke-width="2" stroke-linejoin="round"/><path d="M5 19l8-8" stroke="var(--fam-bio)" stroke-width="1.6" stroke-linecap="round"/></svg>`,
   };
   return icons[typeId] || "";
 }
@@ -3064,7 +3606,8 @@ function runOptimization(){
     const weights = rarityOn ? currentRarityWeights : {};
     const opt = solveOptimal(selectedOptItemId, rate, weights);
     if(opt.status!=="optimal"){
-      resEl.innerHTML = `<div class="empty-hint">Aucune solution trouvée (${opt.status}). Essaie un autre débit.</div>`;
+      const why = {infeasible:"aucune combinaison de recettes ne permet de la produire", limit:"le calcul n'a pas abouti"}[opt.status] || opt.status;
+      resEl.innerHTML = `<div class="empty-hint">Aucune solution trouvée (${why}). Essaie un autre débit ou d'autres recettes débloquées.</div>`;
       return;
     }
     const baseline = calculateStandardOnly(selectedOptItemId, rate);
@@ -3133,7 +3676,7 @@ function renderOptResults(opt, baseline, targetId, targetRate, rarityOn){
   const sorted = [...opt.recipeUsage].sort((a,b)=> (a.itemId===targetId?-1:b.itemId===targetId?1:0));
   for(const ru of sorted){
     const primaryOut = ru.recipe.outputs.find(o=>o[0]===ru.itemId)[1];
-    const fakeStep = { itemId:ru.itemId, rate:primaryOut*ru.activity, buildings:ru.activity, buildingName:BUILDINGS[ru.recipe.building].name, power:ru.activity*BUILDINGS[ru.recipe.building].power, recipe:ru.recipe };
+    const fakeStep = { itemId:ru.itemId, rate:primaryOut*ru.activity, buildings:ru.activity, buildingName:BUILDINGS[ru.recipe.building].name, power:ru.activity*recipePower(ru.recipe), recipe:ru.recipe };
     html += renderStage(fakeStep, null, true);
   }
   html += `</div>`;
@@ -3427,7 +3970,7 @@ function renderAltGrid(){
   const ids = [...groups.keys()].sort((x,y)=>ITEMS[x].name.localeCompare(ITEMS[y].name, "fr"));
   document.getElementById("alt-grid").innerHTML = ids.map(id=>`
     <div class="alt-group">
-      <div class="alt-group-nm"><span class="sw" style="background:${famColor(ITEMS[id].fam)}"></span>${ITEMS[id].name}</div>
+      <div class="alt-group-nm">${miniIcon(id)}${ITEMS[id].name}</div>
       ${groups.get(id).map(r=>`<label class="alt-row"><input type="checkbox" data-cls="${r.cls}"${(unlockedAlts===null || unlockedAlts.has(r.cls)) ? " checked" : ""}><span>${r.name}</span></label>`).join("")}
     </div>`).join("");
   updateAltSummary();
@@ -3537,6 +4080,7 @@ function scanRecipeNames(bytes, into){
    Le nom du schéma se déduit de celui de la recette (Recipe_ → Schematic_), sauf pour les 24
    cas ci-dessous, relevés dans les données officielles du jeu (SatisfactoryTools, branche dev). */
 const ALT_SCHEMATIC_EXCEPTIONS = {
+  "Recipe_Alternate_Coal_1_C":"Schematic_Alternate_Coal1_C", "Recipe_Alternate_Coal_2_C":"Schematic_Alternate_Coal2_C", "Recipe_Alternate_Gunpowder_1_C":"Schematic_Alternate_Gunpowder1_C",
   "Recipe_Alternate_Cable_1_C":"Schematic_Alternate_Cable1_C", "Recipe_Alternate_Cable_2_C":"Schematic_Alternate_Cable2_C",
   "Recipe_Alternate_CircuitBoard_1_C":"Schematic_Alternate_CircuitBoard1_C", "Recipe_Alternate_CircuitBoard_2_C":"Schematic_Alternate_CircuitBoard2_C",
   "Recipe_Alternate_Computer_1_C":"Schematic_Alternate_Computer1_C", "Recipe_Alternate_Computer_2_C":"Schematic_Alternate_Computer2_C",
@@ -3812,6 +4356,185 @@ function isIosLayout(){ return document.documentElement.classList.contains("ios"
   if(window.matchMedia && window.matchMedia("(pointer: coarse)").matches){
     document.getElementById("alt-file-input").removeAttribute("accept");
   }
+})();
+
+/* ============================================================
+   VERSION TÉLÉPHONE — GESTES
+   1) Loupe de la barre d'onglets : elle glisse sous l'onglet actif ; on peut faire glisser
+      le doigt le long de la barre, la loupe suit, et l'onglet sous le doigt s'ouvre au relâché.
+   2) Balayage horizontal sur la page : onglet suivant / précédent.
+   ============================================================ */
+const VIEW_ORDER = ["calc","optimizer","tree","energy","history","machines","items"];
+function currentView(){
+  const v = document.querySelector("main .view.active");
+  return v ? v.id.replace(/^view-/,"") : "calc";
+}
+(function initSplash(){
+  const el = document.getElementById("splash");
+  if(!el || !document.documentElement.classList.contains("show-splash")) return;
+  const reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let gone = false;
+  function hide(){
+    if(gone) return; gone = true;
+    el.classList.add("sp-out");
+    setTimeout(()=>{ document.documentElement.classList.remove("show-splash"); el.remove(); }, 450);
+  }
+  setTimeout(hide, reduced ? 600 : 1750);
+  el.addEventListener("click", hide);                     // un toucher passe l'animation
+})();
+(function initIosGestures(){
+  const nav = document.getElementById("tabs");
+  const lens = document.getElementById("tab-lens");
+  const moreBtn = document.getElementById("tab-more");
+  const visibleTabs = ()=> [...nav.querySelectorAll("button")].filter(b=>b.offsetParent!==null);
+
+  function lensTarget(){
+    const act = nav.querySelector("button.active");
+    if(act && act.dataset.more) return moreBtn;
+    return act;
+  }
+  function placeLens(btn, scale){
+    btn = btn || lensTarget();
+    if(!btn || !isIosLayout() || btn.offsetParent===null) return;
+    lens.style.width = btn.offsetWidth + "px";
+    lens.style.transform = `translateX(${btn.offsetLeft}px)` + (scale ? ` scale(${scale})` : "");
+  }
+  nav.addEventListener("click", ()=> requestAnimationFrame(()=>placeLens()));
+  window.addEventListener("resize", ()=>placeLens());
+  requestAnimationFrame(()=>placeLens());
+  window.placeTabLens = placeLens;
+
+  // --- 1) glisser le doigt sur la barre ---
+  let d = null, suppressClick = false;
+  function tabAt(x){
+    let best = null, bestDist = Infinity;
+    for(const b of visibleTabs()){
+      const r = b.getBoundingClientRect();
+      const dist = x < r.left ? r.left - x : x > r.right ? x - r.right : 0;
+      if(dist < bestDist){ bestDist = dist; best = b; }
+    }
+    return best;
+  }
+  nav.addEventListener("touchstart", (e)=>{
+    if(!isIosLayout() || e.touches.length!==1) return;
+    d = { x0:e.touches[0].clientX, dragging:false, over:null };
+  }, { passive:true });
+  nav.addEventListener("touchmove", (e)=>{
+    if(!d) return;
+    const x = e.touches[0].clientX;
+    if(!d.dragging && Math.abs(x - d.x0) > 8){ d.dragging = true; nav.classList.add("dragging"); }
+    if(!d.dragging) return;
+    e.preventDefault();
+    const nr = nav.getBoundingClientRect();
+    const b = tabAt(x);
+    const w = b ? b.offsetWidth : 60;
+    const left = Math.max(4, Math.min(nr.width - w - 4, x - nr.left - w/2));
+    lens.style.width = w + "px";
+    lens.style.transform = `translateX(${left}px) scale(1.12)`;
+    if(b !== d.over){
+      if(d.over) d.over.classList.remove("drag-over");
+      if(b) b.classList.add("drag-over");
+      d.over = b;
+      if(navigator.vibrate) try{ navigator.vibrate(4); }catch(_){}
+    }
+  }, { passive:false });
+  function endDrag(){
+    if(!d) return;
+    const wasDragging = d.dragging, target = d.over;
+    if(d.over) d.over.classList.remove("drag-over");
+    nav.classList.remove("dragging");
+    d = null;
+    if(!wasDragging) return;
+    suppressClick = true; setTimeout(()=>{ suppressClick = false; }, 450);
+    if(target){
+      if(target === moreBtn) moreBtn.click();
+      else if(!target.classList.contains("active")){ goToView(target.dataset.view); return; }
+    }
+    placeLens();
+  }
+  nav.addEventListener("touchend", endDrag);
+  nav.addEventListener("touchcancel", endDrag);
+  // le « clic » synthétique qui suit un glisser ne doit pas rouvrir un autre onglet
+  nav.addEventListener("click", (e)=>{ if(suppressClick && e.isTrusted){ e.stopImmediatePropagation(); e.preventDefault(); } }, true);
+
+  // --- 2) balayage horizontal sur la page ---
+  function goToView(view, dir){
+    const btn = nav.querySelector(`button[data-view="${view}"]`);
+    if(!btn) return;
+    if(!dir){
+      const a = VIEW_ORDER.indexOf(currentView()), bI = VIEW_ORDER.indexOf(view);
+      dir = bI > a ? "enter-right" : "enter-left";
+    }
+    btn.click();
+    const el = document.getElementById("view-"+view);
+    if(el && isIosLayout()){
+      el.classList.remove("enter-right","enter-left");
+      void el.offsetWidth;
+      el.classList.add(dir);
+      el.addEventListener("animationend", ()=>el.classList.remove("enter-right","enter-left"), { once:true });
+    }
+  }
+  window.goToView = goToView;
+
+  function inHorizontalScroller(el){
+    while(el && el !== document.body){
+      if(el.id === "tree-scroll") return true;
+      const cs = getComputedStyle(el);
+      if(/(auto|scroll)/.test(cs.overflowX) && el.scrollWidth > el.clientWidth + 2) return true;
+      el = el.parentElement;
+    }
+    return false;
+  }
+  let sw = null;
+  document.addEventListener("touchstart", (e)=>{
+    sw = null;
+    if(!isIosLayout() || e.touches.length !== 1) return;
+    const t = e.target;
+    if(!document.getElementById("more-sheet").hidden) return;
+    if(t.closest("nav.tabs, header.top, .sheet, input, select, textarea, .combo-list, .consent-banner")) return;
+    if(inHorizontalScroller(t)) return;
+    const view = document.querySelector("main .view.active");
+    if(!view) return;
+    sw = { x0:e.touches[0].clientX, y0:e.touches[0].clientY, t0:Date.now(), axis:null, view, dx:0, lastX:e.touches[0].clientX };
+  }, { passive:true });
+  document.addEventListener("touchmove", (e)=>{
+    if(!sw) return;
+    const dx = e.touches[0].clientX - sw.x0, dy = e.touches[0].clientY - sw.y0;
+    sw.lastX = e.touches[0].clientX;
+    if(!sw.axis){
+      if(Math.abs(dx) < 10 && Math.abs(dy) < 10) return;
+      sw.axis = Math.abs(dx) > Math.abs(dy)*1.3 ? "x" : "y";
+      if(sw.axis === "x") sw.view.classList.add("swiping");
+    }
+    if(sw.axis !== "x") return;
+    e.preventDefault();
+    const i = VIEW_ORDER.indexOf(currentView());
+    const blocked = (dx > 0 && i === 0) || (dx < 0 && i === VIEW_ORDER.length-1);
+    sw.dx = blocked ? dx*0.18 : dx*0.55;               // résistance élastique au bout de la liste
+    sw.view.style.transform = `translateX(${sw.dx}px)`;
+    sw.view.style.opacity = String(1 - Math.min(.45, Math.abs(sw.dx)/600));
+  }, { passive:false });
+  function endSwipe(e){
+    if(!sw || sw.axis !== "x"){ sw = null; return; }
+    // position du dernier mouvement (plus fiable que celle du lever de doigt, absente sur certains appareils)
+    const dx = sw.lastX - sw.x0;
+    const v = Math.abs(dx) / Math.max(1, Date.now() - sw.t0);
+    const view = sw.view; sw = null;
+    view.classList.remove("swiping");
+    const i = VIEW_ORDER.indexOf(currentView());
+    const next = dx < 0 ? VIEW_ORDER[i+1] : VIEW_ORDER[i-1];
+    if(next && (Math.abs(dx) > 70 || (Math.abs(dx) > 35 && v > 0.45))){
+      view.style.transform = ""; view.style.opacity = "";
+      goToView(next, dx < 0 ? "enter-right" : "enter-left");
+    } else {
+      // retour en place animé : la classe porte la transition, puis on retire le décalage
+      view.classList.add("swipe-back");
+      requestAnimationFrame(()=>{ view.style.transform = ""; view.style.opacity = ""; });
+      setTimeout(()=>view.classList.remove("swipe-back"), 280);
+    }
+  }
+  document.addEventListener("touchend", endSwipe);
+  document.addEventListener("touchcancel", endSwipe);
 })();
 
 /* ============================================================
