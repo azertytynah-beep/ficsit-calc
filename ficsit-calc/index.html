@@ -886,6 +886,46 @@ html.show-splash #splash.sp-out{ animation:sp-out .42s cubic-bezier(.4,0,.2,1) b
   .sp-glint{ display:none; }
 }
 
+/* Ressources de la carte */
+.map-panel.map-off .map-settings, .map-panel.map-off .map-table{ opacity:.45; pointer-events:none; }
+.map-enable{ margin-bottom:8px; }
+.map-help{ font-size:12.5px; color:var(--text-dim); line-height:1.5; margin:6px 0 10px; }
+.map-settings{ display:flex; flex-wrap:wrap; gap:10px 14px; margin:6px 0 12px; }
+.map-settings label{ display:flex; flex-direction:column; gap:4px; font:600 11px/1.2 var(--f-mono); letter-spacing:.06em; text-transform:uppercase; color:var(--text-dim); }
+.map-settings select{ background:var(--panel-2); color:var(--text); border:1px solid var(--border); border-radius:6px; padding:7px 9px; font:500 13px var(--f-body); }
+.map-settings .map-check{ flex-direction:row; align-items:center; gap:7px; text-transform:none; letter-spacing:0; font:500 13px var(--f-body); color:var(--text); align-self:flex-end; padding-bottom:6px; }
+.map-settings .map-check small{ color:var(--text-faint); }
+.map-table{ border:1px solid var(--border); border-radius:8px; overflow:hidden; }
+.map-row{ display:grid; grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) 130px; gap:8px; align-items:center; padding:7px 10px; border-bottom:1px solid var(--border-soft); font-size:13px; }
+.map-row:last-child{ border-bottom:0; }
+.map-head{ background:var(--panel-2); font:600 11px/1.3 var(--f-mono); color:var(--text-dim); text-transform:uppercase; letter-spacing:.05em; }
+.map-head small{ text-transform:none; letter-spacing:0; color:var(--text-faint); }
+.mr-name{ display:flex; align-items:center; gap:7px; min-width:0; }
+.mr-nodes{ font-family:var(--f-mono); font-size:12px; color:var(--text-dim); }
+.mr-nodes small{ color:var(--text-faint); }
+.mr-cap input{ width:100%; box-sizing:border-box; background:var(--bg); color:var(--accent); border:1px solid var(--border); border-radius:6px; padding:6px 8px; font:600 13px var(--f-mono); text-align:right; }
+.mr-cap input::placeholder{ color:var(--accent); opacity:.85; }
+.map-row.custom .mr-cap input{ border-color:var(--cyan); color:var(--cyan); }
+.map-gauge{ margin-top:5px; }
+.map-gauge small{ display:block; font-size:11px; color:var(--text-faint); margin-top:3px; }
+.mg-bar{ height:5px; border-radius:3px; background:rgba(255,255,255,.08); overflow:hidden; }
+.mg-bar span{ display:block; height:100%; background:#5FD497; border-radius:3px; }
+.map-gauge.warn .mg-bar span{ background:var(--accent); }
+.map-gauge.over .mg-bar span{ background:var(--danger); }
+.map-gauge.over small{ color:var(--danger); }
+.rc-txt{ min-width:0; flex:1; }
+.map-alert{ border:1px solid var(--danger); background:rgba(229,96,96,.08); border-radius:10px; padding:14px 16px; margin:0 0 18px; }
+.ma-title{ font:700 15px/1.3 var(--f-display); color:var(--danger); margin-bottom:6px; }
+.ma-body{ font-size:13.5px; line-height:1.55; color:var(--text); margin-top:4px; }
+.ma-body small{ color:var(--text-dim); }
+.ma-actions{ display:flex; flex-wrap:wrap; gap:8px; margin-top:10px; }
+.ma-actions .chip{ cursor:pointer; }
+html.ios .map-row{ grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) 104px; padding:9px 10px; }
+html.ios .map-settings label{ font:600 12px var(--f-body); letter-spacing:0; text-transform:none; }
+html.ios .map-settings select{ font-size:16px; border-radius:12px; }
+html.ios .map-table{ border-radius:16px; }
+html.ios .map-alert{ border-radius:20px; }
+
 /* Icônes des pièces (dessins originaux) */
 .item-ic{ display:inline-block; vertical-align:middle; flex:none; overflow:visible; }
 .swatch-ic{ display:inline-flex; margin-right:8px; vertical-align:middle; }
@@ -1429,6 +1469,32 @@ html.ios .consent-banner .consent-actions button{ flex:1; }
           <span class="alt-count" id="alt-count"></span>
         </div>
         <div class="alt-grid" id="alt-grid"></div>
+      </div>
+
+      <div class="opt-weight-toggle">
+        <span class="alt-summary" id="map-summary"></span>
+        <span class="chip" id="map-panel-toggle" style="border-color:rgba(95,212,151,.45);color:#5FD497;">🗺 Ressources de la carte</span>
+      </div>
+      <div class="alt-panel map-panel" id="map-panel" style="display:none;">
+        <label class="opt-weight-check map-enable">
+          <input type="checkbox" id="map-enabled">
+          <span>Tenir compte des gisements de la carte — l'Optimiseur ne dépassera pas ce que la carte peut fournir, et le Calculateur te prévient s'il le faut</span>
+        </label>
+        <p class="map-help">La carte est la même pour tout le monde : ce qui change, c'est ta progression. Glisse ta sauvegarde dans « 🔓 Mes recettes alternatives » ci-dessus : ta foreuse, tes convoyeurs et tes tuyaux sont détectés automatiquement. Calcul : une foreuse par gisement, limitée par le convoyeur qui en sort.</p>
+        <div class="map-settings">
+          <label>Foreuse<select id="map-miner"><option value="1">Mk.1</option><option value="2">Mk.2</option><option value="3">Mk.3</option></select></label>
+          <label>Convoyeur<select id="map-belt"><option value="1">Mk.1 (60/min)</option><option value="2">Mk.2 (120/min)</option><option value="3">Mk.3 (270/min)</option><option value="4">Mk.4 (480/min)</option><option value="5">Mk.5 (780/min)</option><option value="6">Mk.6 (1 200/min)</option></select></label>
+          <label>Surcadençage<select id="map-clock"><option value="1">100 %</option><option value="1.5">150 %</option><option value="2">200 %</option><option value="2.5">250 %</option></select></label>
+          <label>Tuyaux<select id="map-pipe"><option value="1">Mk.1 (300 m³/min)</option><option value="2">Mk.2 (600 m³/min)</option></select></label>
+          <label class="map-check"><input type="checkbox" id="map-oil"> Extracteur de pétrole</label>
+          <label class="map-check"><input type="checkbox" id="map-wells"> Pressuriseur de puits <small>(azote, pétrole des puits)</small></label>
+        </div>
+        <div class="map-table" id="map-table"></div>
+        <div class="alt-actions">
+          <span class="chip" id="map-clear-ov">Effacer mes limites manuelles</span>
+          <span class="chip" id="map-reset">Revenir au maximum de la carte</span>
+        </div>
+        <p class="map-help">Tu peux taper ta propre limite dans une case (ex. la part d'un gisement que tu réserves à une autre usine). Vide = calcul automatique. Source des gisements : wiki officiel Satisfactory (jeu 1.0+).</p>
       </div>
     </div>
 
@@ -2621,7 +2687,72 @@ function solveLP(A, b, c){
   return { status:"optimal", x, objective:obj };
 }
 
-function buildOptModel(targetId, targetRate, rawWeights){
+
+/* ============================================================
+   RESSOURCES DE LA CARTE — combien la carte peut fournir, selon ta progression
+   Gisements du jeu 1.0+ (nombre d'impurs / normaux / purs) : satisfactory.wiki.gg,
+   pages « Resource node » et « Resource Well ». La carte est fixe (identique pour tous) ;
+   la SAUVEGARDE ne sert qu'à connaître ta progression (foreuse, convoyeur, tuyaux…).
+   Règle : une foreuse par gisement, plafonnée par le convoyeur qui en sort.
+   Vérification : avec Foreuse Mk.3 à 250 % et Convoyeur Mk.6 on retrouve exactement les maxima
+   du wiki (fer 92 100, charbon 42 300, pétrole 12 600, azote 12 000…).
+   ============================================================ */
+const MAP_NODES = {             // [impur, normal, pur]
+  iron_ore:[39,42,46], copper_ore:[13,29,13], limestone:[15,50,29], coal:[15,31,16],
+  caterium_ore:[0,9,8], raw_quartz:[3,7,7], sulfur:[6,5,5], bauxite:[5,6,6], uranium:[3,2,0], sam:[10,6,3],
+};
+const MAP_OIL_NODES = [10,12,8];                          // gisements de pétrole (Extracteur de pétrole)
+const MAP_WELLS = { crude_oil:[8,6,4], nitrogen_gas:[2,7,36] }; // satellites des puits (Pressuriseur)
+const PURITY_MULT = [0.5, 1, 2];
+const MINER_NORMAL_RATE = { 1:60, 2:120, 3:240 };         // foreuse sur gisement normal, à 100 %
+const BELT_CAP = { 1:60, 2:120, 3:270, 4:480, 5:780, 6:1200 };
+const PIPE_CAP = { 1:300, 2:600 };
+const MAP_DEFAULTS = { enabled:true, miner:3, belt:6, clock:2.5, pipe:2, oil:true, wells:true, overrides:{} };
+let mapSettings = JSON.parse(JSON.stringify(MAP_DEFAULTS));
+
+// capacité de la carte pour une ressource brute (par minute), selon des réglages donnés
+function mapCapacityFor(id, st){
+  st = st || mapSettings;
+  if(st.overrides && typeof st.overrides[id] === "number" && st.overrides[id] >= 0) return st.overrides[id];
+  if(id === "water") return Infinity;                      // extracteurs d'eau : illimité
+  let cap = 0;
+  if(MAP_NODES[id]){
+    const perNode = (k)=> Math.min(MINER_NORMAL_RATE[st.miner]*PURITY_MULT[k]*st.clock, BELT_CAP[st.belt]);
+    MAP_NODES[id].forEach((count,k)=>{ cap += count*perNode(k); });
+    return cap;
+  }
+  if(id === "crude_oil" && st.oil){
+    MAP_OIL_NODES.forEach((count,k)=>{ cap += count*Math.min(120*PURITY_MULT[k]*st.clock, PIPE_CAP[st.pipe]); });
+  }
+  if(MAP_WELLS[id] && st.wells){
+    MAP_WELLS[id].forEach((count,k)=>{ cap += count*Math.min(60*PURITY_MULT[k]*st.clock, PIPE_CAP[st.pipe]); });
+  }
+  return cap;
+}
+// plafonds actifs (null si l'option est désactivée) : { itemId: capacité/min }
+function mapLimits(st){
+  st = st || mapSettings;
+  if(!st.enabled) return null;
+  const out = {};
+  for(const id of Object.keys(ITEMS)) if(ITEMS[id].category === "raw") out[id] = mapCapacityFor(id, st);
+  return out;
+}
+// ressources demandées au-delà de la carte, et débit maximal avec LES MÊMES recettes
+// (le calcul est proportionnel : tout se réduit dans le même rapport)
+function capacityCheck(rawList, targetRate, limits){
+  if(!limits) return null;
+  const over = [];
+  let factor = Infinity;
+  for(const { itemId, rate } of rawList){
+    const cap = limits[itemId];
+    if(cap === undefined || cap === Infinity || rate <= 0) continue;
+    factor = Math.min(factor, cap/rate);
+    if(rate > cap*(1+1e-9)) over.push({ itemId, rate, cap });
+  }
+  return { over, maxRate: factor === Infinity ? Infinity : targetRate*Math.min(1, factor) };
+}
+
+function buildOptModel(targetId, targetRate, rawWeights, limits){
   rawWeights = rawWeights || {};
   // Ferme transitivement l'ensemble des items pertinents pour targetId, en explorant TOUTES les
   // recettes (standard + alternatives) de chaque item rencontré — pas seulement celle utilisée par
@@ -2636,7 +2767,7 @@ function buildOptModel(targetId, targetRate, rawWeights){
   // standards (Carburant, Plastique, Caoutchouc).
   const byproductProducers = new Map();
   for(const [pid,pit] of Object.entries(ITEMS)){
-    if(!pit.recipes) continue;
+    if(!pit.recipes || pit.category==="raw") continue;
     for(const r of pit.recipes){
       if(!isRecipeAvailable(r)) continue;
       for(const [o] of r.outputs){
@@ -2651,7 +2782,7 @@ function buildOptModel(targetId, targetRate, rawWeights){
   while(queue.length){
     const id = queue.pop();
     const item = ITEMS[id];
-    if(!item || !item.recipes) continue;
+    if(!item || !item.recipes || item.category==="raw") continue;
     const avail = item.recipes.filter(isRecipeAvailable);
     for(const recipe of avail){
       for(const [inId] of recipe.inputs) if(!relevant.has(inId)){ relevant.add(inId); queue.push(inId); }
@@ -2664,7 +2795,7 @@ function buildOptModel(targetId, targetRate, rawWeights){
   const activities = [];
   for(const itemId of relevant){
     const item = ITEMS[itemId];
-    if(item.recipes){
+    if(item.recipes && item.category!=="raw"){
       item.recipes.forEach((recipe,ri)=>{
         if(isRecipeAvailable(recipe)) activities.push({ itemId, recipeIndex:ri, recipe });
       });
@@ -2678,11 +2809,22 @@ function buildOptModel(targetId, targetRate, rawWeights){
   const produced = new Set();
   for(const act of activities) for(const [o] of act.recipe.outputs) produced.add(o);
   const topupItems = constrained.filter(id=>!ITEMS[id].recipes || !produced.has(id));
-  const nAct = activities.length, nTop = topupItems.length, nSurplus = m;
-  const n = nAct+nTop+nSurplus;
-  const A = Array.from({length:m},()=>new Array(n).fill(0));
-  const b = new Array(m).fill(0);
+  // ressources brutes plafonnées par la carte : consommation nette + écart = capacité
+  const capIds = limits ? [...relevant].filter(id=>ITEMS[id].category==="raw" && isFinite(limits[id] ?? Infinity)) : [];
+  const nAct = activities.length, nTop = topupItems.length, nSurplus = m, nCap = capIds.length;
+  const n = nAct+nTop+nSurplus+nCap;
+  const A = Array.from({length:m+nCap},()=>new Array(n).fill(0));
+  const b = new Array(m+nCap).fill(0);
   const c = new Array(n).fill(0);
+  capIds.forEach((id,k)=>{
+    const row = m+k;
+    b[row] = limits[id];
+    A[row][nAct+nTop+nSurplus+k] = 1;
+    activities.forEach((act,j)=>{
+      for(const [inId,amt] of act.recipe.inputs) if(inId===id) A[row][j] += amt;
+      for(const [outId,amt] of act.recipe.outputs) if(outId===id) A[row][j] -= amt;
+    });
+  });
   b[idx.get(targetId)] = targetRate;
   activities.forEach((act,j)=>{
     const { recipe } = act;
@@ -2699,11 +2841,24 @@ function buildOptModel(targetId, targetRate, rawWeights){
   // la pénalité des intrants non détaillés, qui écrasait toute la chaîne Plutonium / Ficsonium.
   topupItems.forEach((id,k)=>{ const j=nAct+k; A[idx.get(id)][j]=1; c[j]= ITEMS[id].category==="byproduct" ? 1 : OPT_PENALTY; });
   constrained.forEach((id,i)=>{ const j=nAct+nTop+i; A[i][j]=-1; c[j]=0; });
-  return { A, b, c, activities, topupItems, constrained, idx };
+  return { A, b, c, activities, topupItems, constrained, idx, capIds };
 }
 
-function solveOptimal(targetId, targetRate, rawWeights){
-  const model = buildOptModel(targetId, targetRate, rawWeights);
+// Plus grand débit réalisable avec les plafonds de la carte (toutes recettes disponibles comprises).
+// Si un débit est réalisable, tout débit plus petit l'est aussi (on réduit tout dans le même
+// rapport) : une recherche par dichotomie suffit.
+function maxFeasibleRate(targetId, rawWeights, limits, upper){
+  const feasible = (r)=> solveLP(...(m=>[m.A,m.b,m.c])(buildOptModel(targetId, r, rawWeights, limits))).status === "optimal";
+  let lo = 0, hi = upper;
+  if(feasible(hi)) return hi;
+  for(let k=0; k<40 && hi-lo > Math.max(1e-4, hi*1e-5); k++){
+    const mid = (lo+hi)/2;
+    if(feasible(mid)) lo = mid; else hi = mid;
+  }
+  return lo;
+}
+function solveOptimal(targetId, targetRate, rawWeights, limits){
+  const model = buildOptModel(targetId, targetRate, rawWeights, limits);
   const result = solveLP(model.A, model.b, model.c);
   if(result.status!=="optimal") return { status:result.status };
 
@@ -3193,15 +3348,29 @@ function renderResults(r){
     html += `</div>`;
   }
 
+  const chk = capacityCheck(r.rawResources, r.targetRate, mapLimits());
+  if(chk && chk.over.length){
+    const list = chk.over.map(o=>`<b>${ITEMS[o.itemId].name}</b> : ${fmt(o.rate)}/min demandés, ${o.cap>0?`${fmt(o.cap)}/min`:"rien"} sur la carte`).join("<br>");
+    html = `<div class="map-alert">
+      <div class="ma-title">⛔ Impossible avec les gisements de la carte</div>
+      <div class="ma-body">${list}<br><small>Réglages : ${mapTechLabel()}</small></div>
+      <div class="ma-body">Avec ces recettes, le maximum est <b>${fmt(chk.maxRate)} /min</b> de ${ITEMS[r.targetId].name}.</div>
+      <div class="ma-actions">
+        ${chk.maxRate > 0 ? `<button type="button" class="chip" data-map-act="calc-max" data-rate="${chk.maxRate}">Calculer pour ${fmt(chk.maxRate)} /min</button>` : ""}
+        <button type="button" class="chip" data-map-act="to-opt">Essayer l'Optimiseur (d'autres recettes peuvent consommer moins)</button>
+      </div>
+    </div>` + html;
+  }
   if(r.rawResources.length){
     html += sectionTitle("Ressources brutes nécessaires", r.rawResources.length);
     html += `<div class="raw-grid">`;
     for(const rr of r.rawResources){
       html += `<div class="raw-card bracket">
         <div class="ic">${itemIcon(rr.itemId,34)}</div>
-        <div>
+        <div class="rc-txt">
           <div class="nm">${ITEMS[rr.itemId].name}</div>
           <div class="rt">${fmt(rr.rate)} /min</div>
+          ${mapGaugeHtml(rr.itemId, rr.rate)}
         </div>
       </div>`;
     }
@@ -3256,6 +3425,27 @@ function renderResults(r){
 document.getElementById("calc-btn").addEventListener("click", runCalculation);
 document.getElementById("rate-input").addEventListener("keydown", (e)=>{ if(e.key==="Enter") runCalculation(); });
 
+// boutons de l'avertissement « gisements de la carte » (Calculateur et Optimiseur)
+document.addEventListener("click", (e)=>{
+  const b = e.target.closest("[data-map-act]"); if(!b) return;
+  const act = b.dataset.mapAct;
+  if(act === "calc-max"){
+    document.getElementById("rate-input").value = String(Math.floor(parseFloat(b.dataset.rate)*100)/100);
+    runCalculation();
+  } else if(act === "to-opt" && lastResult){
+    selectedOptItemId = lastResult.targetId;
+    document.getElementById("opt-item-search").value = ITEMS[lastResult.targetId].name;
+    document.getElementById("opt-rate-input").value = String(lastResult.targetRate);
+    document.querySelector('nav.tabs button[data-view="optimizer"]').click();
+    runOptimization();
+  } else if(act === "opt-max"){
+    document.getElementById("opt-rate-input").value = String(Math.floor(parseFloat(b.dataset.rate)*100)/100);
+    runOptimization();
+  } else if(act === "open-map"){
+    const p = document.getElementById("map-panel"); p.style.display = "";
+    p.scrollIntoView({ behavior:"smooth", block:"start" });
+  }
+});
 document.getElementById("results").addEventListener("change",(e)=>{
   const sel = e.target.closest(".recipe-select");
   if(!sel) return;
@@ -4086,7 +4276,32 @@ function runOptimization(){
   setTimeout(()=>{
     const rarityOn = document.getElementById("opt-rarity-toggle").checked;
     const weights = rarityOn ? currentRarityWeights : {};
-    const opt = solveOptimal(selectedOptItemId, rate, weights);
+    const limits = mapLimits();
+    const opt = solveOptimal(selectedOptItemId, rate, weights, limits);
+    const free = (opt.status==="infeasible" && limits) ? solveOptimal(selectedOptItemId, rate, weights, null) : null;
+    if(free && free.status==="optimal"){
+      // possible en théorie, mais pas avec les gisements de la carte : on cherche le maximum atteignable
+      const mx = maxFeasibleRate(selectedOptItemId, weights, limits, rate);
+      const best = mx > 0 ? solveOptimal(selectedOptItemId, mx, weights, limits) : null;
+      let lim = "";
+      if(best && best.status==="optimal"){
+        const sat = [...best.rawTotals.entries()].filter(([id,v])=>isFinite(limits[id]) && v >= limits[id]*0.999).map(([id])=>ITEMS[id].name);
+        if(sat.length) lim = `Ressource(s) qui bloquent : <b>${sat.join(", ")}</b> (tout le disponible est utilisé).`;
+      } else {
+        const none = [...free.rawTotals.keys()].filter(id=>limits[id]===0).map(id=>ITEMS[id].name);
+        if(none.length) lim = `Il faut <b>${none.join(", ")}</b>, et ta progression ne permet pas encore d'en extraire (vérifie les réglages, ex. « Pressuriseur de puits »).`;
+      }
+      resEl.innerHTML = `<div class="map-alert map-infeasible">
+        <div class="ma-title">⛔ ${fmt(rate)} /min de ${ITEMS[selectedOptItemId].name} : impossible avec les gisements de la carte</div>
+        <div class="ma-body">Même en choisissant les meilleures recettes${unlockedAlts!==null?" parmi celles que tu as débloquées":""}, la carte ne fournit pas assez de ressources.<br><small>Réglages : ${mapTechLabel()}</small></div>
+        <div class="ma-body">Le maximum atteignable est <b>${fmt(mx)} /min</b>. ${lim}</div>
+        <div class="ma-actions">
+          ${mx > 0 ? `<button type="button" class="chip" data-map-act="opt-max" data-rate="${mx}">Optimiser pour ${fmt(mx)} /min</button>` : ""}
+          <button type="button" class="chip" data-map-act="open-map">Voir les ressources de la carte</button>
+        </div>
+      </div>`;
+      return;
+    }
     if(opt.status!=="optimal"){
       const why = {infeasible:"aucune combinaison de recettes ne permet de la produire", limit:"le calcul n'a pas abouti"}[opt.status] || opt.status;
       resEl.innerHTML = `<div class="empty-hint">Aucune solution trouvée (${why}). Essaie un autre débit ou d'autres recettes débloquées.</div>`;
@@ -4112,6 +4327,9 @@ function renderOptResults(opt, baseline, targetId, targetRate, rarityOn){
   if(rarityOn) html += statCard("Coût pondéré", fmt(opt.objective,1), "⚖ rareté prise en compte");
   html += `</div>`;
   if(rarityOn) html += `<p class="note">⚖ Pondération par rareté active : l'optimiseur a préféré économiser les ressources les plus rares (uranium, SAM…) même si ça consomme un peu plus de ressources courantes (fer, cuivre…) au total.</p>`;
+  if(mapLimits()){
+    html += `<p class="note">🗺 Limité à ce que la carte peut fournir (${mapTechLabel()}) — réglable dans « Ressources de la carte » ci-dessus.</p>`;
+  }
   if(unlockedAlts !== null){
     const all = allRealAlts();
     const on = all.filter(a=>unlockedAlts.has(a.recipe.cls)).length;
@@ -4141,7 +4359,7 @@ function renderOptResults(opt, baseline, targetId, targetRate, rarityOn){
   for(const [itemId,rate] of [...opt.rawTotals.entries()].sort((a,b)=>b[1]-a[1])){
     html += `<div class="raw-card bracket">
       <div class="ic">${itemIcon(itemId,34)}</div>
-      <div><div class="nm">${ITEMS[itemId].name}</div><div class="rt">${fmt(rate)} /min</div></div>
+      <div class="rc-txt"><div class="nm">${ITEMS[itemId].name}</div><div class="rt">${fmt(rate)} /min</div>${mapGaugeHtml(itemId, rate)}</div>
     </div>`;
   }
   html += `</div>`;
@@ -4390,7 +4608,7 @@ function initConsentBanner(){
     setConsent("accepted");
     banner.style.display = "none";
     syncHistory();
-    saveAltsPref();
+    saveAltsPref(); saveMapPref();
     if(document.getElementById("view-history").classList.contains("active")) renderHistoryView();
   });
   document.getElementById("consent-refuse").addEventListener("click", ()=>{
@@ -4466,7 +4684,7 @@ function onAltsChanged(){
     const all = allRealAlts();
     if(all.every(a=>unlockedAlts.has(a.recipe.cls))) unlockedAlts = null;
   }
-  saveAltsPref();
+  saveAltsPref(); saveMapPref();
   updateAltSummary();
   if(lastResult) recalcAndRender();            // met à jour les menus déroulants du Calculateur
   clearTimeout(altRerunTimer);                 // relance l'optimisation affichée, s'il y en a une
@@ -4673,6 +4891,9 @@ function applyDetectedAlts(found, fname, failedChunks){
   if(failedChunks) sub.push(`${failedChunks} bloc(s) du fichier n'ont pas pu être décompressés : la détection peut être incomplète.`);
   sub.push("Vérifie la liste ci-dessous et corrige à la main si besoin.");
   msg += `<span class="as-sub">${sub.join(" ")}</span>`;
+  const prog = applyDetectedProgress(found);
+  msg += prog ? `<span class="as-sub">🗺 ${prog}</span>`
+              : `<span class="as-sub">🗺 Ta progression (foreuses, convoyeurs) n'a pas été trouvée dans ce fichier : règle-la à la main dans « Ressources de la carte ».</span>`;
   if(unknown.length){
     msg += `<details><summary>${unknown.length} autre(s) alternative(s) de ta sauvegarde absente(s) de ma base</summary>${unknown.map(escapeHtml).join("<br>")}</details>`;
   }
@@ -4726,6 +4947,132 @@ function applyDetectedAlts(found, fname, failedChunks){
     if(!optTab.classList.contains("active")) optTab.click();
     handleSaveFile(f);
   });
+})();
+
+
+/* ============================================================
+   RESSOURCES DE LA CARTE — interface (panneau, sauvegarde, jauges, avertissements)
+   ============================================================ */
+const MAP_KEY = "fc-map-v1";
+const MAP_RAW_ORDER = ["iron_ore","copper_ore","limestone","coal","caterium_ore","raw_quartz","sulfur","bauxite","uranium","sam","crude_oil","nitrogen_gas","water"];
+let mapRerunTimer = null;
+
+function saveMapPref(){
+  if(getConsent() !== "accepted") return;
+  try{ localStorage.setItem(MAP_KEY, JSON.stringify(mapSettings)); }catch(e){}
+}
+function loadMapPref(){
+  try{
+    const v = JSON.parse(localStorage.getItem(MAP_KEY) || "null");
+    if(v && typeof v === "object") mapSettings = { ...JSON.parse(JSON.stringify(MAP_DEFAULTS)), ...v, overrides:{ ...(v.overrides||{}) } };
+  }catch(e){}
+}
+function mapTechLabel(st){
+  st = st || mapSettings;
+  return `Foreuse Mk.${st.miner} · Convoyeur Mk.${st.belt} · ${Math.round(st.clock*100)} %`;
+}
+function updateMapSummary(){
+  const el = document.getElementById("map-summary"); if(!el) return;
+  el.innerHTML = mapSettings.enabled
+    ? `Limité aux gisements de la carte : <b>${mapTechLabel()}</b>`
+    : `Gisements de la carte <b>non pris en compte</b> (aucune limite)`;
+}
+// jauge « utilisé / disponible » pour une carte de ressource brute
+function mapGaugeHtml(itemId, rate){
+  const lim = mapLimits();
+  if(!lim) return "";
+  const cap = lim[itemId];
+  if(cap === undefined) return "";
+  if(cap === Infinity) return `<div class="map-gauge"><small>illimité sur la carte</small></div>`;
+  const pct = cap > 0 ? rate/cap*100 : Infinity;
+  const cls = pct > 100 ? "over" : pct > 80 ? "warn" : "";
+  return `<div class="map-gauge ${cls}"><div class="mg-bar"><span style="width:${Math.min(100,pct)}%"></span></div>
+    <small>${cap > 0 ? `${fmt(pct,0)} % des ${fmt(cap)}/min de la carte` : "aucun gisement accessible"}</small></div>`;
+}
+function renderMapTable(){
+  const el = document.getElementById("map-table"); if(!el) return;
+  const st = mapSettings;
+  let html = `<div class="map-row map-head"><span>Ressource</span><span>Gisements<br><small>impur · normal · pur</small></span><span>Disponible /min</span></div>`;
+  for(const id of MAP_RAW_ORDER){
+    if(!ITEMS[id]) continue;
+    let nodes = "—";
+    if(MAP_NODES[id]) nodes = MAP_NODES[id].join(" · ");
+    else if(id === "crude_oil") nodes = `${MAP_OIL_NODES.join(" · ")}<br><small>+ puits ${MAP_WELLS.crude_oil.join(" · ")}</small>`;
+    else if(MAP_WELLS[id]) nodes = `<small>puits</small> ${MAP_WELLS[id].join(" · ")}`;
+    else if(id === "water") nodes = "<small>partout</small>";
+    const auto = mapCapacityFor(id, { ...st, overrides:{} });
+    const ov = st.overrides[id];
+    const autoTxt = auto === Infinity ? "illimité" : fmt(auto);
+    html += `<div class="map-row${typeof ov === "number" ? " custom" : ""}">
+      <span class="mr-name">${itemIcon(id,20)} ${ITEMS[id].name}</span>
+      <span class="mr-nodes">${nodes}</span>
+      <span class="mr-cap">${id === "water" ? `<b>illimité</b>` :
+        `<input type="number" min="0" step="1" inputmode="numeric" data-map-ov="${id}" value="${typeof ov === "number" ? ov : ""}" placeholder="${autoTxt}" aria-label="Disponible par minute : ${escapeHtml(ITEMS[id].name)}">`}</span>
+    </div>`;
+  }
+  el.innerHTML = html;
+  for(const [k,v] of [["map-miner",st.miner],["map-belt",st.belt],["map-clock",st.clock],["map-pipe",st.pipe]]){
+    const s = document.getElementById(k); if(s) s.value = String(v);
+  }
+  document.getElementById("map-oil").checked = !!st.oil;
+  document.getElementById("map-wells").checked = !!st.wells;
+  document.getElementById("map-enabled").checked = !!st.enabled;
+  document.getElementById("map-panel").classList.toggle("map-off", !st.enabled);
+}
+function onMapChanged(){
+  saveMapPref();
+  updateMapSummary();
+  renderMapTable();
+  if(lastResult) recalcAndRender();            // jauges + avertissement du Calculateur
+  clearTimeout(mapRerunTimer);
+  mapRerunTimer = setTimeout(()=>{
+    if(selectedOptItemId && document.querySelector("#opt-results .stat-row, #opt-results .map-infeasible")) runOptimization();
+  }, 300);
+}
+
+// Progression lue dans la sauvegarde (recettes de bâtiments débloquées)
+function applyDetectedProgress(found){
+  const has = (c)=> found.has(c);
+  const anyBuilding = ["Recipe_MinerMk1_C","Recipe_MinerMk2_C","Recipe_MinerMk3_C","Recipe_ConveyorBeltMk1_C"].some(has);
+  if(!anyBuilding) return null;                // la sauvegarde ne liste pas les bâtiments : on ne touche à rien
+  const st = mapSettings;
+  st.miner = has("Recipe_MinerMk3_C") ? 3 : has("Recipe_MinerMk2_C") ? 2 : 1;
+  st.belt = 1;
+  for(let k=6;k>=2;k--) if(has(`Recipe_ConveyorBeltMk${k}_C`)){ st.belt = k; break; }
+  st.pipe = has("Recipe_PipelineMK2_C") ? 2 : 1;
+  st.oil = has("Recipe_OilPump_C");
+  st.wells = has("Recipe_FrackingSmasher_C");
+  st.clock = has("Recipe_PowerCrystalShard_1_C") ? 2.5 : 1;
+  st.enabled = true;
+  onMapChanged();
+  return `Progression détectée : <b>${mapTechLabel()}</b>${st.oil?", extracteur de pétrole":""}${st.wells?", pressuriseur de puits":""}. Réglable dans « 🗺 Ressources de la carte ».`;
+}
+
+(function initMapPanel(){
+  loadMapPref();
+  updateMapSummary();
+  renderMapTable();
+  const panel = document.getElementById("map-panel");
+  document.getElementById("map-panel-toggle").addEventListener("click", ()=>{
+    panel.style.display = panel.style.display === "none" ? "" : "none";
+  });
+  document.getElementById("map-enabled").addEventListener("change", (e)=>{ mapSettings.enabled = e.target.checked; onMapChanged(); });
+  for(const [id,key,num] of [["map-miner","miner",1],["map-belt","belt",1],["map-clock","clock",1],["map-pipe","pipe",1]]){
+    document.getElementById(id).addEventListener("change", (e)=>{ mapSettings[key] = parseFloat(e.target.value); onMapChanged(); });
+  }
+  document.getElementById("map-oil").addEventListener("change", (e)=>{ mapSettings.oil = e.target.checked; onMapChanged(); });
+  document.getElementById("map-wells").addEventListener("change", (e)=>{ mapSettings.wells = e.target.checked; onMapChanged(); });
+  document.getElementById("map-table").addEventListener("change", (e)=>{
+    const inp = e.target.closest("[data-map-ov]"); if(!inp) return;
+    const v = inp.value.trim();
+    if(v === "") delete mapSettings.overrides[inp.dataset.mapOv];
+    else mapSettings.overrides[inp.dataset.mapOv] = Math.max(0, parseFloat(v) || 0);
+    onMapChanged();
+  });
+  document.getElementById("map-reset").addEventListener("click", ()=>{
+    mapSettings = JSON.parse(JSON.stringify(MAP_DEFAULTS)); onMapChanged();
+  });
+  document.getElementById("map-clear-ov").addEventListener("click", ()=>{ mapSettings.overrides = {}; onMapChanged(); });
 })();
 
 /* ============================================================
