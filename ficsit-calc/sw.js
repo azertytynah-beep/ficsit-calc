@@ -3,7 +3,7 @@
    l'appli démarre instantanément, et la nouvelle version (si tu remplaces index.html
    sur l'hébergement) est prise au lancement suivant.
    Changer CACHE à chaque nouvelle version publiée fait le ménage de l'ancienne. */
-const CACHE = "ficsit-calc-v28";
+const CACHE = "ficsit-calc-v28-1";
 const SHELL = [
   "./",
   "./index.html",
