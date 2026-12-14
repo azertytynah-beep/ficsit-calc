@@ -2156,6 +2156,9 @@ function recipePower(recipe){
 function getRecipe(itemId){
   const item = ITEMS[itemId];
   if(!item || !item.recipes || !item.recipes.length) return null;
+  // Une ressource brute s'EXTRAIT : on ne suit jamais ses recettes de conversion (Convertisseur) ni de
+  // dépacking, sinon calculateur et arbre « fabriqueraient » le minerai (régression corrigée en v27).
+  if(item.category === "raw") return null;
   const chosen = recipeChoice[itemId];
   if(chosen){
     const r = item.recipes.find(r=>r.id===chosen);
@@ -2165,7 +2168,7 @@ function getRecipe(itemId){
 }
 function hasAlternates(itemId){
   const item = ITEMS[itemId];
-  return !!(item && item.recipes && item.recipes.length>1);
+  return !!(item && item.category !== "raw" && item.recipes && item.recipes.length>1);
 }
 
 /* ------------------------------------------------------------
