@@ -341,6 +341,7 @@ footer a{ color:var(--text-dim); }
 .swatch{
   width:9px; height:9px; border-radius:2px; flex:none; transform:rotate(45deg);
 }
+.combo-item .combo-alias{ color:var(--text-faint); font-weight:400; }
 .combo-item .nm{ color:var(--text); }
 .combo-item .rate-hint{ margin-left:auto; font-family:var(--f-mono); font-size:11px; color:var(--text-faint); }
 
@@ -2374,8 +2375,190 @@ const NEW_RECIPES_V26 = [
     if(!it.recipes) it.recipes = [];
     it.recipes.push(r);
   }
-  // l'Éclat de puissance se fabrique désormais (limaces, recette synthétique)
+  // l'Éclat de charge se fabrique désormais (limaces, recette synthétique)
   ITEMS.power_shard.category = "part";
+})();
+
+// v28.3 — NOMS OFFICIELS DU JEU EN FRANÇAIS (localisation du jeu, relevée sur satisfactory-calculator.com/fr/items)
+// [nom français officiel, nom anglais]. L'ancien nom de l'appli et le nom anglais restent trouvables
+// dans la recherche (ex. « Châssis modulaire » ou « Modular Frame » trouvent « Cadre modulaire »).
+const OFFICIAL_ITEM_NAMES = {
+  adaptive_control_unit:["Unité de contrôle adaptative","Adaptive Control Unit"],
+  ai_expansion_server:["Serveur d'expansion d'I.A.","AI Expansion Server"],
+  ai_limiter:["Contrôleur d'I.A.","AI Limiter"],
+  alclad_aluminum_sheet:["Tôle d'aluminium en alliage Alclad","Alclad Aluminum Sheet"],
+  alien_dna_capsule:["Capsule ADN extraterrestre","Alien DNA Capsule"],
+  alien_power_matrix:["Matrice de charge extraterrestre","Alien Power Matrix"],
+  alien_protein:["Protéine extraterrestre","Alien Protein"],
+  alumina_solution:["Solution d'alumine","Alumina Solution"],
+  aluminum_casing:["Boîtiers en aluminium","Aluminum Casing"],
+  aluminum_ingot:["Lingot d'aluminium","Aluminum Ingot"],
+  aluminum_scrap:["Rebuts d'aluminium","Aluminum Scrap"],
+  assembly_director_system:["Système de directeur d'assemblage","Assembly Director System"],
+  automated_wiring:["Câblage automatisé","Automated Wiring"],
+  ballistic_warp_drive:["Moteur à distorsion balistique","Ballistic Warp Drive"],
+  battery:["Batterie","Battery"],
+  bauxite:["Bauxite","Bauxite"],
+  biochemical_sculptor:["Sculptrice biochimique","Biochemical Sculptor"],
+  biomass:["Biomasse","Biomass"],
+  black_powder:["Poudre noire","Black Powder"],
+  blue_power_slug:["Électrolimace bleue","Blue Power Slug"],
+  cable:["Câble","Cable"],
+  caterium_ingot:["Lingot de caterium","Caterium Ingot"],
+  caterium_ore:["Minerai de caterium","Caterium Ore"],
+  circuit_board:["Circuit imprimé","Circuit Board"],
+  cluster_nobelisk:["Nobélisque à fragmentation","Cluster Nobelisk"],
+  coal:["Charbon","Coal"],
+  compacted_coal:["Charbon compacté","Compacted Coal"],
+  computer:["Ordinateur","Computer"],
+  concrete:["Béton","Concrete"],
+  cooling_system:["Système de refroidissement","Cooling System"],
+  copper_ingot:["Lingot de cuivre","Copper Ingot"],
+  copper_ore:["Minerai de cuivre","Copper Ore"],
+  copper_powder:["Poudre de cuivre","Copper Powder"],
+  copper_sheet:["Tôle de cuivre","Copper Sheet"],
+  crude_oil:["Pétrole brut","Crude Oil"],
+  crystal_oscillator:["Oscillateur à cristal","Crystal Oscillator"],
+  dark_matter_crystal:["Cristal de matière noire","Dark Matter Crystal"],
+  dark_matter_residue:["Résidus de matière noire","Dark Matter Residue"],
+  diamonds:["Diamants","Diamonds"],
+  dissolved_silica:["Silice dissoute","Dissolved Silica"],
+  electromagnetic_control_rod:["Tige de contrôle électromagnétique","Electromagnetic Control Rod"],
+  empty_canister:["Bidon vide","Empty Canister"],
+  empty_fluid_tank:["Réservoir vide","Empty Fluid Tank"],
+  encased_industrial_beam:["Poutre en béton armé","Encased Industrial Beam"],
+  encased_plutonium_cell:["Cellule de plutonium encastré","Encased Plutonium Cell"],
+  encased_uranium_cell:["Cellule d'uranium","Encased Uranium Cell"],
+  excited_photonic_matter:["Matière photonique agitée","Excited Photonic Matter"],
+  explosive_rebar:["Fer explosif","Explosive Rebar"],
+  fabric:["Tissu","Fabric"],
+  ficsite_ingot:["Lingot de ficsite","Ficsite Ingot"],
+  ficsite_trigon:["Trigon en ficsite","Ficsite Trigon"],
+  ficsonium:["Ficsonium","Ficsonium"],
+  ficsonium_fuel_rod:["Barre de ficsonium","Ficsonium Fuel Rod"],
+  fuel:["Carburant","Fuel"],
+  fused_modular_frame:["Cadre modulaire fusionné","Fused Modular Frame"],
+  gas_filter:["Filtre à gaz","Gas Filter"],
+  gas_nobelisk:["Nobélisque à gaz","Gas Nobelisk"],
+  hatcher_remains:[null,"Hatcher Remains"],
+  heat_sink:["Dissipateur de chaleur","Heat Sink"],
+  heavy_modular_frame:["Cadre modulaire lourd","Heavy Modular Frame"],
+  heavy_oil_residue:["Résidus de pétrole lourd","Heavy Oil Residue"],
+  high_speed_connector:["Connecteur haute vitesse","High-Speed Connector"],
+  hog_remains:[null,"Hog Remains"],
+  homing_rifle_ammo:["Munitions de fusil à têtes chercheuses","Homing Rifle Ammo"],
+  iodine_filter:["Filtre à infusion d'iode","Iodine-Infused Filter"],
+  ionized_fuel:["Carburant ionisé","Ionized Fuel"],
+  iron_ingot:["Lingot de fer","Iron Ingot"],
+  iron_ore:["Minerai de fer","Iron Ore"],
+  iron_plate:["Plaque de fer","Iron Plate"],
+  iron_rebar:["Barre d'armature en fer","Iron Rebar"],
+  iron_rod:["Barre de fer","Iron Rod"],
+  leaves:["Feuilles","Leaves"],
+  limestone:["Calcaire","Limestone"],
+  liquid_biofuel:["Biocarburant liquide","Liquid Biofuel"],
+  magnetic_field_generator:["Générateur de champ magnétique","Magnetic Field Generator"],
+  modular_engine:["Moteur modulaire","Modular Engine"],
+  modular_frame:["Cadre modulaire","Modular Frame"],
+  motor:["Moteur","Motor"],
+  mycelia:["Mycélium","Mycelia"],
+  neural_quantum_processor:["Processeur neuro-quantique","Neural-Quantum Processor"],
+  nitric_acid:["Acide nitrique","Nitric Acid"],
+  nitrogen_gas:["Azote","Nitrogen Gas"],
+  nobelisk:["Nobélisque","Nobelisk"],
+  non_fissile_uranium:["Uranium non fissile","Non-Fissile Uranium"],
+  nuclear_pasta:["Pâte nucléaire","Nuclear Pasta"],
+  nuke_nobelisk:["Nobélisque nucléaire","Nuke Nobelisk"],
+  packaged_alumina_solution:["Solution d'aluminium conditionnée","Packaged Alumina Solution"],
+  packaged_fuel:["Carburant conditionné","Packaged Fuel"],
+  packaged_heavy_oil_residue:["Résidus de pétrole lourd conditionnés","Packaged Heavy Oil Residue"],
+  packaged_ionized_fuel:["Carburant ionisé conditionné","Packaged Ionized Fuel"],
+  packaged_liquid_biofuel:["Biocarburant liquide conditionné","Packaged Liquid Biofuel"],
+  packaged_nitric_acid:["Acide nitrique conditionné","Packaged Nitric Acid"],
+  packaged_nitrogen_gas:["Azote gazeux conditionné","Packaged Nitrogen Gas"],
+  packaged_oil:["Pétrole conditionné","Packaged Oil"],
+  packaged_rocket_fuel:["Carburant de fusée conditionné","Packaged Rocket Fuel"],
+  packaged_sulfuric_acid:["Acide sulfurique conditionné","Packaged Sulfuric Acid"],
+  packaged_turbofuel:["Turbocarburant conditionné","Packaged Turbofuel"],
+  packaged_water:["Eau conditionnée","Packaged Water"],
+  petroleum_coke:["Coke de pétrole","Petroleum Coke"],
+  plastic:["Plastique","Plastic"],
+  plutonium_fuel_rod:["Barre de plutonium","Plutonium Fuel Rod"],
+  plutonium_pellet:["Granulés de plutonium","Plutonium Pellet"],
+  plutonium_waste:["Déchets de plutonium","Plutonium Waste"],
+  polymer_resin:["Résine polymère","Polymer Resin"],
+  portable_miner:[null,"Portable Miner"],
+  power_shard:["Éclat de charge","Power Shard"],
+  pressure_conversion_cube:["Cube de conversion de pression","Pressure Conversion Cube"],
+  pulse_nobelisk:["Nobélisque à impulsion","Pulse Nobelisk"],
+  purple_power_slug:["Électrolimace violette","Purple Power Slug"],
+  quartz_crystal:["Cristal de quartz","Quartz Crystal"],
+  quickwire:["Filactif","Quickwire"],
+  radio_control_unit:["Unité de contrôle radio","Radio Control Unit"],
+  raw_quartz:["Quartz brut","Raw Quartz"],
+  reanimated_sam:["É.M.E. réanimée","Reanimated SAM"],
+  reinforced_iron_plate:["Plaque de fer renforcée","Reinforced Iron Plate"],
+  rifle_ammo:["Munitions de fusil","Rifle Ammo"],
+  rocket_fuel:["Carburant de fusée","Rocket Fuel"],
+  rotor:["Rotor","Rotor"],
+  rubber:["Caoutchouc","Rubber"],
+  sam:["É.M.E.","SAM"],
+  sam_fluctuator:["Fluctuateur d'É.M.E.","SAM Fluctuator"],
+  screw:["Vis","Screws"],
+  shatter_rebar:["Barre d'armature à fragmentation","Shatter Rebar"],
+  silica:["Silice","Silica"],
+  singularity_cell:["Cellule de singularité","Singularity Cell"],
+  smart_plating:["Placage intelligent","Smart Plating"],
+  smokeless_powder:["Poudre sans fumée","Smokeless Powder"],
+  solid_biofuel:["Biocarburant solide","Solid Biofuel"],
+  spitter_remains:[null,"Spitter Remains"],
+  stator:["Stator","Stator"],
+  steel_beam:["Poutre en acier","Steel Beam"],
+  steel_ingot:["Lingot d'acier","Steel Ingot"],
+  steel_pipe:["Tuyau en acier","Steel Pipe"],
+  stinger_remains:[null,"Stinger Remains"],
+  stun_rebar:["Barre d'armature étourdissante","Stun Rebar"],
+  sulfur:["Soufre","Sulfur"],
+  sulfuric_acid:["Acide sulfurique","Sulfuric Acid"],
+  supercomputer:["Superordinateur","Supercomputer"],
+  superposition_oscillator:["Oscillateur de superposition","Superposition Oscillator"],
+  thermal_propulsion_rocket:["Fusée à propulsion thermique","Thermal Propulsion Rocket"],
+  time_crystal:["Cristal temporel","Time Crystal"],
+  turbo_motor:["Turbomoteur","Turbo Motor"],
+  turbo_rifle_ammo:["Munitions de fusil turbo","Turbo Rifle Ammo"],
+  turbofuel:["Turbocarburant","Turbofuel"],
+  uranium:["Uranium","Uranium"],
+  uranium_fuel_rod:["Barre d'uranium","Uranium Fuel Rod"],
+  uranium_waste:["Déchets d'uranium","Uranium Waste"],
+  versatile_framework:["Structure polyvalente","Versatile Framework"],
+  water:["Eau","Water"],
+  wire:["Fil électrique","Wire"],
+  wood:["Bois","Wood"],
+  yellow_power_slug:["Électrolimace jaune","Yellow Power Slug"]
+};
+(function applyOfficialNames(){
+  for(const [id,[fr,en]] of Object.entries(OFFICIAL_ITEM_NAMES)){
+    const it = ITEMS[id]; if(!it) continue;
+    const old = it.name;
+    it.aliases = [];
+    if(fr && fr !== old){ it.aliases.push(old); it.name = fr; }
+    if(en) it.aliases.push(en);
+  }
+  // les noms de recettes qui citent une pièce suivent son nouveau nom (« Châssis modulaire lourd encastré » → « Cadre … »)
+  const pairs = [];
+  for(const it of Object.values(ITEMS)){
+    const old = it.aliases && it.aliases.length > 1 ? it.aliases[0] : null;
+    if(old && old.length >= 5) pairs.push([old, it.name]);
+  }
+  pairs.sort((x,y)=>y[0].length - x[0].length);
+  const esc = t => t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const rx = pairs.map(([o,n])=>[new RegExp(`(?<![\\p{L}])${esc(o)}(?![\\p{L}])`, "gu"), n,
+                                 new RegExp(`(?<![\\p{L}])${esc(o[0].toLowerCase()+o.slice(1))}(?![\\p{L}])`, "gu"), n[0].toLowerCase()+n.slice(1)]);
+  for(const it of Object.values(ITEMS)) for(const r of (it.recipes||[])){
+    let nm = r.name;
+    for(const [r1,n1,r2,n2] of rx) nm = nm.replace(r1, n1).replace(r2, n2);
+    r.name = nm;
+  }
 })();
 </script>
 <script>
@@ -3154,13 +3337,38 @@ const allItemIds = Object.keys(ITEMS);
 
 // Recherche insensible à la casse ET aux accents : « cable » trouve « Câble », « eme » trouve « É.M.E. »
 function normSearch(s){ return String(s).normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[.]/g,"").toLowerCase(); }
+// Recherche par MOTS : « poutre de béton armé » trouve « Poutre en béton armé » (les petits mots
+// de, en, à, la… sont ignorés, l'ordre ne compte pas). On cherche aussi dans l'ancien nom et le nom anglais.
+const SEARCH_STOP = new Set(["de","d","du","des","en","a","au","aux","la","le","les","l","et","the","of"]);
+function searchWords(q){ return normSearch(q).replace(/['’\-]/g," ").split(/\s+/).filter(w=>w && !SEARCH_STOP.has(w)); }
+const _searchText = Object.create(null);
+function itemSearchText(id, withAliases){
+  const k = id + (withAliases ? "|a" : "");
+  if(_searchText[k] === undefined){
+    const it = ITEMS[id];
+    _searchText[k] = " " + normSearch([it.name, ...(withAliases ? (it.aliases||[]) : [])].join(" / ")).replace(/['’\-]/g," ");
+  }
+  return _searchText[k];
+}
+function itemMatches(id, words, withAliases = true){
+  if(!words.length) return true;
+  const t = itemSearchText(id, withAliases);
+  return words.every(w => t.includes(w));
+}
 function makeComboBox(inputEl, listEl, onSelect){
   let currentMatches = [];
   let hiIndex = -1;
 
   function renderComboList(query){
-    const q = normSearch(query.trim());
-    let matches = allItemIds.filter(id => !q || normSearch(ITEMS[id].name).includes(q));
+    const words = searchWords(query);
+    let matches = allItemIds.filter(id => itemMatches(id, words));
+    // ordre : début de mot dans le nom officiel, puis ailleurs dans le nom, puis ancien nom / nom anglais
+    if(words.length){
+      const prefix = (id, al)=>{ const t = itemSearchText(id, al); return words.every(w=>t.includes(" "+w)); };
+      const score = id => prefix(id,false) ? 0 : itemMatches(id, words, false) ? 1 : prefix(id,true) ? 2 : 3;
+      const sc = Object.create(null); for(const id of matches) sc[id] = score(id);
+      matches = matches.map((id,i)=>[id,i]).sort((x,y)=>sc[x[0]]-sc[y[0]] || x[1]-y[1]).map(x=>x[0]);
+    }
     matches = matches.slice(0,60);
 
     if(!matches.length){
@@ -3179,7 +3387,7 @@ function makeComboBox(inputEl, listEl, onSelect){
       for(const id of inCat){
         html += `<div class="combo-item" data-id="${id}">
           <span class="swatch-ic">${miniIcon(id)}</span>
-          <span class="nm">${ITEMS[id].name}</span>
+          <span class="nm">${ITEMS[id].name}${words.length && !itemMatches(id, words, false) ? ` <small class="combo-alias">(${escapeHtml((ITEMS[id].aliases||[]).find(a=>itemMatches(id, words) && words.every(w=>(" "+normSearch(a).replace(/['’\-]/g," ")).includes(w))) || (ITEMS[id].aliases||[])[0] || "")})</small>` : ""}</span>
         </div>`;
         ordered.push(id);
       }
@@ -3611,7 +3819,7 @@ function renderItemsToolbar(){
 function renderItemsTable(){
   const rows = allItemIds.filter(id=>{
     if(itemsFilter!=="all" && ITEMS[id].category!==itemsFilter) return false;
-    if(itemsQuery && !normSearch(ITEMS[id].name).includes(itemsQuery)) return false;
+    if(itemsQuery && !itemMatches(id, searchWords(itemsQuery))) return false;
     return true;
   });
   let html = `<table class="items-table"><thead><tr>
